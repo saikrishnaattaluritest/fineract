@@ -26,19 +26,26 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface SavingsAccountLockRepository
         extends JpaRepository<SavingsAccountLock, Long>, JpaSpecificationExecutor<SavingsAccountLock> {
 
-    Optional<SavingsAccountLock> findBySavingsIdAndLockOwner(Long savingsId, SavingsLockOwner lockOwner);
+    @Query("select lck from SavingsAccountLock lck where lck.savingsId = :savingsId and lck.lockOwner = :lockOwner")
+    Optional<SavingsAccountLock> findBySavingsIdAndLockOwner(@Param("savingsId") Long savingsId, @Param("lockOwner") SavingsLockOwner lockOwner);
 
-    void deleteBySavingsIdInAndLockOwner(List<Long> savingsIds, SavingsLockOwner lockOwner);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from SavingsAccountLock lck where lck.savingsId IN :savingsIds and lck.lockOwner = :lockOwner")
+    void deleteBySavingsIdInAndLockOwner(@Param("savingsIds") List<Long> savingsIds, @Param("lockOwner") SavingsLockOwner lockOwner);
 
-    List<SavingsAccountLock> findAllBySavingsIdIn(List<Long> savingsIds);
+    @Query("select lck from SavingsAccountLock lck where lck.savingsId IN :savingsIds")
+    List<SavingsAccountLock> findAllBySavingsIdIn(@Param("savingsIds") List<Long> savingsIds);
 
-    boolean existsBySavingsIdAndLockOwner(Long savingsId, SavingsLockOwner lockOwner);
+    @Query("select case when count(lck) > 0 then true else false end from SavingsAccountLock lck where lck.savingsId = :savingsId and lck.lockOwner = :lockOwner")
+    boolean existsBySavingsIdAndLockOwner(@Param("savingsId") Long savingsId, @Param("lockOwner") SavingsLockOwner lockOwner);
 
-    boolean existsBySavingsIdAndLockOwnerAndErrorIsNotNull(Long savingsId, SavingsLockOwner lockOwner);
+    @Query("select case when count(lck) > 0 then true else false end from SavingsAccountLock lck where lck.savingsId = :savingsId and lck.lockOwner = :lockOwner and lck.error is not null")
+    boolean existsBySavingsIdAndLockOwnerAndErrorIsNotNull(@Param("savingsId") Long savingsId, @Param("lockOwner") SavingsLockOwner lockOwner);
 
     @Query("""
             delete from SavingsAccountLock lck where lck.lockPlacedOnCobBusinessDate is not null and lck.error is not null and
@@ -48,5 +55,6 @@ public interface SavingsAccountLockRepository
     @Modifying(flushAutomatically = true)
     void removeLockByOwner();
 
-    List<SavingsAccountLock> findAllBySavingsIdInAndLockOwner(List<Long> savingsIds, SavingsLockOwner lockOwner);
+    @Query("select lck from SavingsAccountLock lck where lck.savingsId IN :savingsIds and lck.lockOwner = :lockOwner")
+    List<SavingsAccountLock> findAllBySavingsIdInAndLockOwner(@Param("savingsIds") List<Long> savingsIds, @Param("lockOwner") SavingsLockOwner lockOwner);
 }

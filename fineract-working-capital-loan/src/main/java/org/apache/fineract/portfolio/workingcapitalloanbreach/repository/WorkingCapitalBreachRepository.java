@@ -21,8 +21,11 @@ package org.apache.fineract.portfolio.workingcapitalloanbreach.repository;
 import java.util.Optional;
 import org.apache.fineract.portfolio.workingcapitalloanbreach.domain.WorkingCapitalBreach;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface WorkingCapitalBreachRepository extends JpaRepository<WorkingCapitalBreach, Long> {
 
-    Optional<WorkingCapitalBreach> findByName(String name);
+    @Query("select e from WorkingCapitalBreach e where e.name = :name")
+    Optional<WorkingCapitalBreach> findByName(@Param("name") String name);
 }

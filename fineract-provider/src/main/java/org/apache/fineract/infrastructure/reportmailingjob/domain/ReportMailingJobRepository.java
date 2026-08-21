@@ -21,6 +21,7 @@ package org.apache.fineract.infrastructure.reportmailingjob.domain;
 import java.util.Collection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 
 public interface ReportMailingJobRepository extends JpaRepository<ReportMailingJob, Long>, JpaSpecificationExecutor<ReportMailingJob> {
 
@@ -29,5 +30,6 @@ public interface ReportMailingJobRepository extends JpaRepository<ReportMailingJ
      *
      * @return instances of {@link ReportMailingJob}
      */
+    @Query("select r from ReportMailingJob r where r.isActive = true and r.isDeleted = false")
     Collection<ReportMailingJob> findByIsActiveTrueAndIsDeletedFalse();
 }

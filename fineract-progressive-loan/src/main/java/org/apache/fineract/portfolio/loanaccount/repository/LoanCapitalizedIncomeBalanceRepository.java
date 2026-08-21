@@ -39,7 +39,9 @@ public interface LoanCapitalizedIncomeBalanceRepository extends JpaRepository<Lo
     @Query("SELECT lcib FROM LoanCapitalizedIncomeBalance lcib WHERE lcib.loan.id=:loanId AND lcib.closed = FALSE AND lcib.deleted = FALSE ORDER BY lcib.date, lcib.createdDate")
     List<LoanCapitalizedIncomeBalance> findAllByLoanIdAndDeletedFalseAndClosedFalse(@Param("loanId") Long loanId);
 
-    LoanCapitalizedIncomeBalance findByLoanIdAndLoanTransactionIdAndDeletedFalseAndClosedFalse(Long loanId, Long transactionId);
+    @Query("SELECT lcib FROM LoanCapitalizedIncomeBalance lcib WHERE lcib.loan.id = :loanId AND lcib.loanTransaction.id = :transactionId AND lcib.deleted = false AND lcib.closed = false")
+    LoanCapitalizedIncomeBalance findByLoanIdAndLoanTransactionIdAndDeletedFalseAndClosedFalse(@Param("loanId") Long loanId,
+            @Param("transactionId") Long transactionId);
 
     @Query(FIND_BALANCE_REPAYMENT_SCHEDULE_DATA
             + " WHERE lcib.loan.id = :loanId AND lcib.deleted = false AND lcib.closed = false ORDER BY lcib.date, lcib.createdDate")

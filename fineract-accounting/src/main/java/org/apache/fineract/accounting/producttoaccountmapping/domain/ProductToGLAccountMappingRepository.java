@@ -27,8 +27,10 @@ import org.springframework.data.repository.query.Param;
 public interface ProductToGLAccountMappingRepository
         extends JpaRepository<ProductToGLAccountMapping, Long>, JpaSpecificationExecutor<ProductToGLAccountMapping> {
 
-    ProductToGLAccountMapping findByProductIdAndProductTypeAndFinancialAccountTypeAndPaymentTypeId(Long productId, int productType,
-            int financialAccountType, Long paymentType);
+    @Query("select mapping from ProductToGLAccountMapping mapping where mapping.productId = :productId and mapping.productType = :productType and mapping.financialAccountType = :financialAccountType and mapping.paymentType.id = :paymentType")
+    ProductToGLAccountMapping findByProductIdAndProductTypeAndFinancialAccountTypeAndPaymentTypeId(@Param("productId") Long productId,
+            @Param("productType") int productType, @Param("financialAccountType") int financialAccountType,
+            @Param("paymentType") Long paymentType);
 
     @Query("select mapping from ProductToGLAccountMapping mapping where mapping.productId= :productId and mapping.productType= :productType and mapping.financialAccountType= :financialAccountType and mapping.charge.id= :chargeId")
     ProductToGLAccountMapping findProductIdAndProductTypeAndFinancialAccountTypeAndChargeId(@Param("productId") Long productId,
@@ -60,14 +62,18 @@ public interface ProductToGLAccountMappingRepository
     List<ProductToGLAccountMapping> findAllPenaltyToIncomeAccountMappings(@Param("productId") Long productId,
             @Param("productType") int productType);
 
-    List<ProductToGLAccountMapping> findByProductIdAndProductType(Long productId, int productType);
+    @Query("select mapping from ProductToGLAccountMapping mapping where mapping.productId = :productId and mapping.productType = :productType")
+    List<ProductToGLAccountMapping> findByProductIdAndProductType(@Param("productId") Long productId,
+            @Param("productType") int productType);
 
     @Query("select mapping from ProductToGLAccountMapping mapping where mapping.productId =:productId and mapping.productType =:productType and mapping.chargeOffReason is not NULL")
     List<ProductToGLAccountMapping> findAllChargeOffReasonsMappings(@Param("productId") Long productId,
             @Param("productType") int productType);
 
-    List<ProductToGLAccountMapping> findAllProductToGLAccountMappingsByProductIdAndProductTypeAndFinancialAccountType(Long productId,
-            int productType, int financialAccountType);
+    @Query("select mapping from ProductToGLAccountMapping mapping where mapping.productId = :productId and mapping.productType = :productType and mapping.financialAccountType = :financialAccountType")
+    List<ProductToGLAccountMapping> findAllProductToGLAccountMappingsByProductIdAndProductTypeAndFinancialAccountType(
+            @Param("productId") Long productId, @Param("productType") int productType,
+            @Param("financialAccountType") int financialAccountType);
 
     @Query("select mapping from ProductToGLAccountMapping mapping where mapping.productId =:productId and mapping.productType =:productType and mapping.writeOffReason is not NULL")
     List<ProductToGLAccountMapping> findAllWriteOffReasonsMappings(@Param("productId") Long productId,

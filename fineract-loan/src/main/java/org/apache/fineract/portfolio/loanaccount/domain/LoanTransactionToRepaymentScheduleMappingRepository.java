@@ -20,10 +20,13 @@ package org.apache.fineract.portfolio.loanaccount.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface LoanTransactionToRepaymentScheduleMappingRepository extends JpaRepository<LoanTransactionToRepaymentScheduleMapping, Long>,
         JpaSpecificationExecutor<LoanTransactionToRepaymentScheduleMapping> {
 
-    LoanTransactionToRepaymentScheduleMapping findByLoanTransaction(LoanTransaction loanTransaction);
+    @Query("select m from LoanTransactionToRepaymentScheduleMapping m where m.loanTransaction = :loanTransaction")
+    LoanTransactionToRepaymentScheduleMapping findByLoanTransaction(@Param("loanTransaction") LoanTransaction loanTransaction);
 
 }

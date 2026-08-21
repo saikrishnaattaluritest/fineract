@@ -21,12 +21,16 @@ package org.apache.fineract.infrastructure.creditbureau.domain;
 import org.apache.fineract.portfolio.loanproduct.domain.LoanProduct;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CreditBureauLoanProductMappingRepository
         extends JpaRepository<CreditBureauLoanProductMapping, Long>, JpaSpecificationExecutor<CreditBureauLoanProductMapping> {
 
-    CreditBureauLoanProductMapping findOneByLoanProduct(LoanProduct loanProduct);
+    @Query("select m from CreditBureauLoanProductMapping m where m.loanProduct = :loanProduct")
+    CreditBureauLoanProductMapping findOneByLoanProduct(@Param("loanProduct") LoanProduct loanProduct);
 
-    CreditBureauLoanProductMapping findOneByLoanProductId(Long loanProductID);
+    @Query("select m from CreditBureauLoanProductMapping m where m.loanProduct.id = :loanProductID")
+    CreditBureauLoanProductMapping findOneByLoanProductId(@Param("loanProductID") Long loanProductID);
 
 }

@@ -28,10 +28,20 @@ import org.springframework.data.repository.query.Param;
 
 public interface WorkingCapitalLoanBreachActionRepository extends JpaRepository<WorkingCapitalLoanBreachAction, Long> {
 
-    List<WorkingCapitalLoanBreachAction> findByWorkingCapitalLoanIdOrderById(Long workingCapitalLoanId);
+    @Query("""
+            select action from WorkingCapitalLoanBreachAction action
+            where action.workingCapitalLoan.id = :workingCapitalLoanId
+            order by action.id asc
+            """)
+    List<WorkingCapitalLoanBreachAction> findByWorkingCapitalLoanIdOrderById(@Param("workingCapitalLoanId") Long workingCapitalLoanId);
 
-    List<WorkingCapitalLoanBreachAction> findByWorkingCapitalLoanIdAndActionOrderByIdDesc(Long workingCapitalLoanId,
-            WorkingCapitalLoanBreachActionType action);
+    @Query("""
+            select action from WorkingCapitalLoanBreachAction action
+            where action.workingCapitalLoan.id = :workingCapitalLoanId and action.action = :action
+            order by action.id desc
+            """)
+    List<WorkingCapitalLoanBreachAction> findByWorkingCapitalLoanIdAndActionOrderByIdDesc(
+            @Param("workingCapitalLoanId") Long workingCapitalLoanId, @Param("action") WorkingCapitalLoanBreachActionType action);
 
     @Query("""
             SELECT CASE WHEN COUNT(action) > 0 THEN TRUE ELSE FALSE END FROM WorkingCapitalLoanBreachAction action

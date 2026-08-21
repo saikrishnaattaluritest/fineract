@@ -22,16 +22,23 @@ package org.apache.fineract.portfolio.savings.domain;
 import java.math.BigDecimal;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface GSIMRepositoy
         extends JpaRepository<GroupSavingsIndividualMonitoring, Long>, JpaSpecificationExecutor<GroupSavingsIndividualMonitoring> {
 
-    GroupSavingsIndividualMonitoring findOneByIsAcceptingChild(boolean acceptingChild);
+    @Query("select g from GroupSavingsIndividualMonitoring g where g.isAcceptingChild = :acceptingChild")
+    GroupSavingsIndividualMonitoring findOneByIsAcceptingChild(@Param("acceptingChild") boolean acceptingChild);
 
-    GroupSavingsIndividualMonitoring findOneByIsAcceptingChildAndApplicationId(boolean acceptingChild, BigDecimal applicationId);
+    @Query("select g from GroupSavingsIndividualMonitoring g where g.isAcceptingChild = :acceptingChild and g.applicationId = :applicationId")
+    GroupSavingsIndividualMonitoring findOneByIsAcceptingChildAndApplicationId(@Param("acceptingChild") boolean acceptingChild,
+            @Param("applicationId") BigDecimal applicationId);
 
-    GroupSavingsIndividualMonitoring findOneByAccountNumber(String accountNumber);
+    @Query("select g from GroupSavingsIndividualMonitoring g where g.accountNumber = :accountNumber")
+    GroupSavingsIndividualMonitoring findOneByAccountNumber(@Param("accountNumber") String accountNumber);
 
-    GroupSavingsIndividualMonitoring findOneByIsAcceptingChildAndApplicationIdAndGroupId(boolean acceptingChild, BigDecimal applicationId,
-            Long groupId);
+    @Query("select g from GroupSavingsIndividualMonitoring g where g.isAcceptingChild = :acceptingChild and g.applicationId = :applicationId and g.group.id = :groupId")
+    GroupSavingsIndividualMonitoring findOneByIsAcceptingChildAndApplicationIdAndGroupId(@Param("acceptingChild") boolean acceptingChild,
+            @Param("applicationId") BigDecimal applicationId, @Param("groupId") Long groupId);
 }

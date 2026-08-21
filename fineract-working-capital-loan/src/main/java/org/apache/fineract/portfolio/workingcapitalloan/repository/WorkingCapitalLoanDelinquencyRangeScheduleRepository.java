@@ -23,6 +23,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanDelinquencyRangeSchedule;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -31,12 +33,19 @@ import org.springframework.data.repository.query.Param;
 public interface WorkingCapitalLoanDelinquencyRangeScheduleRepository
         extends JpaRepository<WorkingCapitalLoanDelinquencyRangeSchedule, Long> {
 
-    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdOrderByPeriodNumberAsc(Long loanId);
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId order by e.periodNumber asc")
+    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdOrderByPeriodNumberAsc(@Param("loanId") Long loanId);
 
     @Query("SELECT SUM(s.delinquentAmount) FROM WorkingCapitalLoanDelinquencyRangeSchedule s WHERE s.loan.id = :loanId AND s.delinquentAmount > 0")
     BigDecimal getTotalDelinquentAmount(@Param("loanId") Long loanId);
 
-    Optional<WorkingCapitalLoanDelinquencyRangeSchedule> findTopByLoanIdOrderByPeriodNumberDesc(Long loanId);
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId order by e.periodNumber desc")
+    List<WorkingCapitalLoanDelinquencyRangeSchedule> findTopByLoanIdOrderByPeriodNumberDesc_query(@Param("loanId") Long loanId,
+            Pageable pageable);
+
+    default Optional<WorkingCapitalLoanDelinquencyRangeSchedule> findTopByLoanIdOrderByPeriodNumberDesc(Long loanId) {
+        return findTopByLoanIdOrderByPeriodNumberDesc_query(loanId, PageRequest.of(0, 1)).stream().findFirst();
+    }
 
     @Query("""
             SELECT s FROM WorkingCapitalLoanDelinquencyRangeSchedule s
@@ -58,8 +67,9 @@ public interface WorkingCapitalLoanDelinquencyRangeScheduleRepository
     List<WorkingCapitalLoanDelinquencyRangeSchedule> findOpenPeriodsExceedingRemainingBalanceCap(@Param("loanId") Long loanId,
             @Param("principalOutstanding") BigDecimal principalOutstanding);
 
-    Optional<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndFromDateLessThanEqualAndToDateGreaterThanEqual(Long loanId,
-            LocalDate date, LocalDate date2);
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId and e.fromDate <= :date and e.toDate >= :date2")
+    Optional<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndFromDateLessThanEqualAndToDateGreaterThanEqual(
+            @Param("loanId") Long loanId, @Param("date") LocalDate date, @Param("date2") LocalDate date2);
 
     /**
      * The not yet evaluated period covering the business date. Periods are built contiguously and every mutation
@@ -82,17 +92,29 @@ public interface WorkingCapitalLoanDelinquencyRangeScheduleRepository
     List<WorkingCapitalLoanDelinquencyRangeSchedule> findFuturePeriodsOrderByPeriodNumberAsc(@Param("loanId") Long loanId,
             @Param("businessDate") LocalDate businessDate);
 
-    boolean existsByLoanId(Long loanId);
+    @Query("select case when count(e) > 0 then true else false end from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId")
+    boolean existsByLoanId(@Param("loanId") Long loanId);
 
-    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndToDateLessThanEqualAndMinPaymentCriteriaMetIsNull(Long loanId,
-            LocalDate businessDate);
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId and e.toDate <= :businessDate and e.minPaymentCriteriaMet IS NULL")
+    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndToDateLessThanEqualAndMinPaymentCriteriaMetIsNull(
+            @Param("loanId") Long loanId, @Param("businessDate") LocalDate businessDate);
 
-    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndToDateIsBeforeOrderByPeriodNumberAsc(Long loanId, LocalDate toDate);
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId and e.toDate < :toDate order by e.periodNumber asc")
+    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndToDateIsBeforeOrderByPeriodNumberAsc(@Param("loanId") Long loanId,
+            @Param("toDate") LocalDate toDate);
 
-    Optional<WorkingCapitalLoanDelinquencyRangeSchedule> findTopByLoanIdAndMinPaymentCriteriaMetFalseOrderByFromDateAsc(Long loanId);
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :loanId and e.minPaymentCriteriaMet = false order by e.fromDate asc")
+    List<WorkingCapitalLoanDelinquencyRangeSchedule> findTopByLoanIdAndMinPaymentCriteriaMetFalseOrderByFromDateAsc_query(
+            @Param("loanId") Long loanId, Pageable pageable);
 
-    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndResetIsNotAndToDateBeforeOrderByPeriodNumberAsc(Long id, Boolean reset,
-            LocalDate startDate);
+    default Optional<WorkingCapitalLoanDelinquencyRangeSchedule> findTopByLoanIdAndMinPaymentCriteriaMetFalseOrderByFromDateAsc(
+            Long loanId) {
+        return findTopByLoanIdAndMinPaymentCriteriaMetFalseOrderByFromDateAsc_query(loanId, PageRequest.of(0, 1)).stream().findFirst();
+    }
+
+    @Query("select e from WorkingCapitalLoanDelinquencyRangeSchedule e where e.loan.id = :id and e.reset <> :reset and e.toDate < :startDate order by e.periodNumber asc")
+    List<WorkingCapitalLoanDelinquencyRangeSchedule> findByLoanIdAndResetIsNotAndToDateBeforeOrderByPeriodNumberAsc(@Param("id") Long id,
+            @Param("reset") Boolean reset, @Param("startDate") LocalDate startDate);
 
     @Modifying
     @Query("""

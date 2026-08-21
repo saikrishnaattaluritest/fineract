@@ -20,6 +20,8 @@ package org.apache.fineract.infrastructure.reportmailingjob.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ReportMailingJobConfigurationRepository
         extends JpaRepository<ReportMailingJobConfiguration, Integer>, JpaSpecificationExecutor<ReportMailingJobConfiguration> {
@@ -27,5 +29,6 @@ public interface ReportMailingJobConfigurationRepository
     /**
      * find ReportMailingJobConfiguration by name
      **/
-    ReportMailingJobConfiguration findByName(String name);
+    @Query("select r from ReportMailingJobConfiguration r where r.name = :name")
+    ReportMailingJobConfiguration findByName(@Param("name") String name);
 }

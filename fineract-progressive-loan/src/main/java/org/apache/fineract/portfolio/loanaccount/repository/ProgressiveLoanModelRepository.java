@@ -26,17 +26,22 @@ import org.apache.fineract.portfolio.loanaccount.domain.LoanStatus;
 import org.apache.fineract.portfolio.loanaccount.domain.ProgressiveLoanModel;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ProgressiveLoanModelRepository
         extends JpaSpecificationExecutor<ProgressiveLoanModel>, JpaRepository<ProgressiveLoanModel, Long> {
 
-    Optional<ProgressiveLoanModel> findOneByLoanId(Long loanId);
+    @Query("select plm from ProgressiveLoanModel plm where plm.loan.id = :loanId")
+    Optional<ProgressiveLoanModel> findOneByLoanId(@Param("loanId") Long loanId);
 
-    Optional<ProgressiveLoanModel> findOneByLoan(Loan loan);
+    @Query("select plm from ProgressiveLoanModel plm where plm.loan = :loan")
+    Optional<ProgressiveLoanModel> findOneByLoan(@Param("loan") Loan loan);
 
-    Long removeByLoanId(Long loanId);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from ProgressiveLoanModel plm where plm.loan.id = :loanId")
+    Long removeByLoanId(@Param("loanId") Long loanId);
 
     @Query("SELECT CASE WHEN COUNT(plm) > 0 THEN TRUE ELSE FALSE END FROM ProgressiveLoanModel plm WHERE plm.loan.id = :loanId AND plm.jsonModelVersion = :modelVersion")
     Boolean hasValidModel(@Param("loanId") Long loanId, @Param("modelVersion") String modelVersion);

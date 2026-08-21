@@ -21,15 +21,20 @@ package org.apache.fineract.cob.domain;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface BatchBusinessStepRepository extends JpaRepository<BatchBusinessStep, Long>, JpaSpecificationExecutor<BatchBusinessStep> {
 
-    List<BatchBusinessStep> findAllByJobName(String jobName);
+    @Query("select bbs from BatchBusinessStep bbs where bbs.jobName = :jobName")
+    List<BatchBusinessStep> findAllByJobName(@Param("jobName") String jobName);
 
     @Query("SELECT DISTINCT bbs.jobName FROM BatchBusinessStep bbs")
     List<String> findConfiguredJobNames();
 
-    void deleteAllByJobName(String jobName);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from BatchBusinessStep bbs where bbs.jobName = :jobName")
+    void deleteAllByJobName(@Param("jobName") String jobName);
 
 }

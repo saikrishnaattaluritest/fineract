@@ -27,7 +27,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface CommandSourceRepository extends JpaRepository<CommandSource, Long>, JpaSpecificationExecutor<CommandSource> {
 
-    CommandSource findByActionNameAndEntityNameAndIdempotencyKey(String actionName, String entityName, String idempotencyKey);
+    @Query("select c from CommandSource c where c.actionName = :actionName and c.entityName = :entityName and c.idempotencyKey = :idempotencyKey")
+    CommandSource findByActionNameAndEntityNameAndIdempotencyKey(@Param("actionName") String actionName,
+            @Param("entityName") String entityName, @Param("idempotencyKey") String idempotencyKey);
 
     @Modifying(flushAutomatically = true)
     @Query("delete from CommandSource c where c.status = :status and c.madeOnDate is not null and c.madeOnDate <= :dateForPurgeCriteria")

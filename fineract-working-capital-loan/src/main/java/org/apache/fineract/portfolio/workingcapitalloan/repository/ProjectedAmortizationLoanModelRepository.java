@@ -22,10 +22,13 @@ import java.util.Optional;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.ProjectedAmortizationLoanModel;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ProjectedAmortizationLoanModelRepository
         extends JpaSpecificationExecutor<ProjectedAmortizationLoanModel>, JpaRepository<ProjectedAmortizationLoanModel, Long> {
 
-    Optional<ProjectedAmortizationLoanModel> findByLoanId(Long loanId);
+    @Query("select m from ProjectedAmortizationLoanModel m where m.loan.id = :loanId")
+    Optional<ProjectedAmortizationLoanModel> findByLoanId(@Param("loanId") Long loanId);
 
 }

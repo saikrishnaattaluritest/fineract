@@ -23,11 +23,13 @@ import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ExternalAssetOwnerRepository
         extends JpaRepository<ExternalAssetOwner, Long>, JpaSpecificationExecutor<ExternalAssetOwner> {
 
-    Optional<ExternalAssetOwner> findByExternalId(ExternalId externalId);
+    @Query("select e from ExternalAssetOwner e where e.externalId = :externalId")
+    Optional<ExternalAssetOwner> findByExternalId(@Param("externalId") ExternalId externalId);
 
     @Query("SELECT e.id FROM ExternalAssetOwner e WHERE e.externalId = :externalId")
     Optional<Long> findIdByExternalId(ExternalId externalId);

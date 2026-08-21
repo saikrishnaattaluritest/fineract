@@ -21,10 +21,14 @@ package org.apache.fineract.spm.domain;
 import java.util.List;
 import org.apache.fineract.portfolio.client.domain.Client;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ScorecardRepository extends JpaRepository<Scorecard, Long> {
 
-    List<Scorecard> findBySurvey(Survey survey);
+    @Query("select s from Scorecard s where s.survey = :survey")
+    List<Scorecard> findBySurvey(@Param("survey") Survey survey);
 
-    List<Scorecard> findBySurveyAndClient(Survey survey, Client client);
+    @Query("select s from Scorecard s where s.survey = :survey and s.client = :client")
+    List<Scorecard> findBySurveyAndClient(@Param("survey") Survey survey, @Param("client") Client client);
 }

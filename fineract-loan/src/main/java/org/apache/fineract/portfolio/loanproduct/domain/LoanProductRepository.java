@@ -34,11 +34,14 @@ public interface LoanProductRepository extends JpaRepository<LoanProduct, Long>,
     @Query("select loanProduct from LoanProduct loanProduct, IN(loanProduct.charges) charge where charge.id = :chargeId")
     List<LoanProduct> retrieveLoanProductsByChargeId(@Param("chargeId") Long chargeId);
 
-    Long countByDelinquencyBucket(DelinquencyBucket delinquencyBucket);
+    @Query("select count(loanProduct) from LoanProduct loanProduct where loanProduct.delinquencyBucket = :delinquencyBucket")
+    Long countByDelinquencyBucket(@Param("delinquencyBucket") DelinquencyBucket delinquencyBucket);
 
+    @Query("select loanProduct from LoanProduct loanProduct where loanProduct.delinquencyBucket is not null")
     List<LoanProduct> findByDelinquencyBucketNotNull();
 
-    LoanProduct findByExternalId(ExternalId externalId);
+    @Query("select loanProduct from LoanProduct loanProduct where loanProduct.externalId = :externalId")
+    LoanProduct findByExternalId(@Param("externalId") ExternalId externalId);
 
     @Override
     @Query("SELECT CASE WHEN COUNT(loanProduct)>0 THEN TRUE ELSE FALSE END FROM LoanProduct loanProduct WHERE loanProduct.id = :loanProductId")

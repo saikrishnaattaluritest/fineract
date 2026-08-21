@@ -27,7 +27,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface GroupRepository extends JpaRepository<Group, Long>, JpaSpecificationExecutor<Group> {
 
-    Collection<Group> findByParentId(Long parentId);
+    @Query("select g from Group g where g.parent.id = :parentId")
+    Collection<Group> findByParentId(@Param("parentId") Long parentId);
 
     String RETRIEVE_SUBMITTED_ON_DATE = "select g.submittedOnDate from Group g where g.id = :groupId";
 

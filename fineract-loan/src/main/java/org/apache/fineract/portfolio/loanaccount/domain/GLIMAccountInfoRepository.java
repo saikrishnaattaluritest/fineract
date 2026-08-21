@@ -28,13 +28,17 @@ import org.springframework.data.repository.query.Param;
 public interface GLIMAccountInfoRepository
         extends JpaRepository<GroupLoanIndividualMonitoringAccount, Long>, JpaSpecificationExecutor<GroupLoanIndividualMonitoringAccount> {
 
-    GroupLoanIndividualMonitoringAccount findOneByIsAcceptingChild(boolean acceptingChild);
+    @Query("select glim from GroupLoanIndividualMonitoringAccount glim where glim.isAcceptingChild = :acceptingChild")
+    GroupLoanIndividualMonitoringAccount findOneByIsAcceptingChild(@Param("acceptingChild") boolean acceptingChild);
 
-    GroupLoanIndividualMonitoringAccount findOneByIsAcceptingChildAndApplicationId(boolean acceptingChild, BigDecimal applicationId);
+    @Query("select glim from GroupLoanIndividualMonitoringAccount glim where glim.isAcceptingChild = :acceptingChild and glim.applicationId = :applicationId")
+    GroupLoanIndividualMonitoringAccount findOneByIsAcceptingChildAndApplicationId(@Param("acceptingChild") boolean acceptingChild,
+            @Param("applicationId") BigDecimal applicationId);
 
     @Query("select loan.id from GroupLoanIndividualMonitoringAccount glim join glim.childLoan loan where glim.isAcceptingChild = :acceptingChild and glim.applicationId = :applicationId")
     List<Long> findChildLoanIdsByIsAcceptingChildAndApplicationId(@Param("acceptingChild") boolean acceptingChild,
             @Param("applicationId") BigDecimal applicationId);
 
-    GroupLoanIndividualMonitoringAccount findOneByAccountNumber(String accountNumber);
+    @Query("select glim from GroupLoanIndividualMonitoringAccount glim where glim.accountNumber = :accountNumber")
+    GroupLoanIndividualMonitoringAccount findOneByAccountNumber(@Param("accountNumber") String accountNumber);
 }

@@ -22,8 +22,11 @@ import java.util.Optional;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface OfficeRepository extends JpaRepository<Office, Long>, JpaSpecificationExecutor<Office> {
 
-    Optional<Office> findByExternalId(ExternalId externalId);
+    @Query("select o from Office o where o.externalId = :externalId")
+    Optional<Office> findByExternalId(@Param("externalId") ExternalId externalId);
 }

@@ -20,8 +20,11 @@ package org.apache.fineract.infrastructure.codes.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CodeRepository extends JpaRepository<Code, Long>, JpaSpecificationExecutor<Code> {
 
-    Code findOneByName(String name);
+    @Query("select c from Code c where c.name = :name")
+    Code findOneByName(@Param("name") String name);
 }

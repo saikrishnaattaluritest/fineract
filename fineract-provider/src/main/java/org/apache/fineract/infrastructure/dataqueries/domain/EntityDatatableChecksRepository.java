@@ -27,7 +27,8 @@ import org.springframework.data.repository.query.Param;
 public interface EntityDatatableChecksRepository
         extends JpaRepository<EntityDatatableChecks, Long>, JpaSpecificationExecutor<EntityDatatableChecks> {
 
-    List<EntityDatatableChecks> findByEntityAndStatus(String entityName, Integer status);
+    @Query("select e from EntityDatatableChecks e where e.entity = :entityName and e.status = :status")
+    List<EntityDatatableChecks> findByEntityAndStatus(@Param("entityName") String entityName, @Param("status") Integer status);
 
     @Query("""
                 SELECT dt

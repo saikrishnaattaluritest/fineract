@@ -21,12 +21,17 @@ package org.apache.fineract.infrastructure.codes.domain;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface CodeValueRepository extends JpaRepository<CodeValue, Long>, JpaSpecificationExecutor<CodeValue> {
 
-    CodeValue findByCodeNameAndId(String codeName, Long id);
+    @Query("select cv from CodeValue cv where cv.code.name = :codeName and cv.id = :id")
+    CodeValue findByCodeNameAndId(@Param("codeName") String codeName, @Param("id") Long id);
 
-    CodeValue findByCodeNameAndLabel(String codeName, String label);
+    @Query("select cv from CodeValue cv where cv.code.name = :codeName and cv.label = :label")
+    CodeValue findByCodeNameAndLabel(@Param("codeName") String codeName, @Param("label") String label);
 
-    List<CodeValue> findByCodeName(String codeName);
+    @Query("select cv from CodeValue cv where cv.code.name = :codeName")
+    List<CodeValue> findByCodeName(@Param("codeName") String codeName);
 }

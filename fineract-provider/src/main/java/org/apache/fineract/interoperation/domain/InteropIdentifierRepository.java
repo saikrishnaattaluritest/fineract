@@ -20,10 +20,14 @@ package org.apache.fineract.interoperation.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface InteropIdentifierRepository extends JpaRepository<InteropIdentifier, Long>, JpaSpecificationExecutor<InteropIdentifier> {
 
-    InteropIdentifier findOneByTypeAndValueAndSubType(InteropIdentifierType idType, String value, String subType);
+    @Query("select i from InteropIdentifier i where i.type = :idType and i.value = :value and i.subType = :subType")
+    InteropIdentifier findOneByTypeAndValueAndSubType(@Param("idType") InteropIdentifierType idType, @Param("value") String value,
+            @Param("subType") String subType);
 }

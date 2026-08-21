@@ -20,9 +20,12 @@ package org.apache.fineract.infrastructure.campaigns.email.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface EmailConfigurationRepository
         extends JpaRepository<EmailConfiguration, Long>, JpaSpecificationExecutor<EmailConfiguration> {
 
-    EmailConfiguration findByName(String name);
+    @Query("select e from EmailConfiguration e where e.name = :name")
+    EmailConfiguration findByName(@Param("name") String name);
 }

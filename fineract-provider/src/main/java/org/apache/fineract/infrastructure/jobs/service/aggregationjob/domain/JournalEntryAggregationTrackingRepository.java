@@ -23,6 +23,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface JournalEntryAggregationTrackingRepository
         extends JpaRepository<JournalEntryAggregationTracking, Long>, JpaSpecificationExecutor<JournalEntryAggregationTracking> {
@@ -30,6 +31,7 @@ public interface JournalEntryAggregationTrackingRepository
     @Query("select max(jeat.aggregatedOnDateTo) from JournalEntryAggregationTracking jeat")
     LocalDate findLatestAggregatedOnDate();
 
-    @Modifying
-    void deleteByJobExecutionId(Long jobExecutionId);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from JournalEntryAggregationTracking jeat where jeat.jobExecutionId = :jobExecutionId")
+    void deleteByJobExecutionId(@Param("jobExecutionId") Long jobExecutionId);
 }

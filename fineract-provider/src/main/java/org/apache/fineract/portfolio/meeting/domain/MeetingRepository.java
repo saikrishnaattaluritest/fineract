@@ -21,8 +21,12 @@ package org.apache.fineract.portfolio.meeting.domain;
 import java.time.LocalDate;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface MeetingRepository extends JpaRepository<Meeting, Long>, JpaSpecificationExecutor<Meeting> {
 
-    Meeting findByCalendarInstanceIdAndMeetingDate(Long calendarInstanceId, LocalDate meetingDate);
+    @Query("select m from Meeting m where m.calendarInstance.id = :calendarInstanceId and m.meetingDate = :meetingDate")
+    Meeting findByCalendarInstanceIdAndMeetingDate(@Param("calendarInstanceId") Long calendarInstanceId,
+            @Param("meetingDate") LocalDate meetingDate);
 }

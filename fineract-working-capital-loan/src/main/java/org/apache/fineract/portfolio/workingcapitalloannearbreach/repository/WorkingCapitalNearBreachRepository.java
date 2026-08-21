@@ -21,8 +21,11 @@ package org.apache.fineract.portfolio.workingcapitalloannearbreach.repository;
 import java.util.Optional;
 import org.apache.fineract.portfolio.workingcapitalloannearbreach.domain.WorkingCapitalNearBreach;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface WorkingCapitalNearBreachRepository extends JpaRepository<WorkingCapitalNearBreach, Long> {
 
-    Optional<WorkingCapitalNearBreach> findByName(String name);
+    @Query("select n from WorkingCapitalNearBreach n where n.name = :name")
+    Optional<WorkingCapitalNearBreach> findByName(@Param("name") String name);
 }

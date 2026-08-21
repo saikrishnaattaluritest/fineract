@@ -22,14 +22,25 @@ import java.util.List;
 import java.util.Optional;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.NearBreachActionType;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanNearBreachAction;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface WorkingCapitalLoanNearBreachActionRepository extends JpaRepository<WorkingCapitalLoanNearBreachAction, Long> {
 
-    List<WorkingCapitalLoanNearBreachAction> findByWorkingCapitalLoanIdOrderByIdDesc(Long loanId);
+    @Query("select e from WorkingCapitalLoanNearBreachAction e where e.workingCapitalLoan.id = :loanId order by e.id desc")
+    List<WorkingCapitalLoanNearBreachAction> findByWorkingCapitalLoanIdOrderByIdDesc(@Param("loanId") Long loanId);
 
-    Optional<WorkingCapitalLoanNearBreachAction> findTopByWorkingCapitalLoanIdAndActionOrderByIdDesc(Long loanId,
-            NearBreachActionType action);
+    @Query("select e from WorkingCapitalLoanNearBreachAction e where e.workingCapitalLoan.id = :loanId and e.action = :action order by e.id desc")
+    List<WorkingCapitalLoanNearBreachAction> findTopByWorkingCapitalLoanIdAndActionOrderByIdDesc_query(@Param("loanId") Long loanId,
+            @Param("action") NearBreachActionType action, Pageable pageable);
+
+    default Optional<WorkingCapitalLoanNearBreachAction> findTopByWorkingCapitalLoanIdAndActionOrderByIdDesc(Long loanId,
+            NearBreachActionType action) {
+        return findTopByWorkingCapitalLoanIdAndActionOrderByIdDesc_query(loanId, action, PageRequest.of(0, 1)).stream().findFirst();
+    }
 }

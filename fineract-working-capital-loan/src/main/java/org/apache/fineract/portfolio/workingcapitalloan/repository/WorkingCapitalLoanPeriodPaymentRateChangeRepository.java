@@ -21,13 +21,17 @@ package org.apache.fineract.portfolio.workingcapitalloan.repository;
 import java.util.List;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanPeriodPaymentRateChange;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface WorkingCapitalLoanPeriodPaymentRateChangeRepository
         extends JpaRepository<WorkingCapitalLoanPeriodPaymentRateChange, Long> {
 
-    List<WorkingCapitalLoanPeriodPaymentRateChange> findByWorkingCapitalLoanIdOrderByIdDesc(Long loanId);
+    @Query("select e from WorkingCapitalLoanPeriodPaymentRateChange e where e.workingCapitalLoan.id = :loanId order by e.id desc")
+    List<WorkingCapitalLoanPeriodPaymentRateChange> findByWorkingCapitalLoanIdOrderByIdDesc(@Param("loanId") Long loanId);
 
-    List<WorkingCapitalLoanPeriodPaymentRateChange> findByWorkingCapitalLoanIdAndReversedFalse(Long loanId);
+    @Query("select e from WorkingCapitalLoanPeriodPaymentRateChange e where e.workingCapitalLoan.id = :loanId and e.reversed = false")
+    List<WorkingCapitalLoanPeriodPaymentRateChange> findByWorkingCapitalLoanIdAndReversedFalse(@Param("loanId") Long loanId);
 }

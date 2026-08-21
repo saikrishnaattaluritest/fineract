@@ -21,8 +21,11 @@ package org.apache.fineract.portfolio.workingcapitalloan.repository;
 import java.util.List;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanNote;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface WorkingCapitalLoanNoteRepository extends JpaRepository<WorkingCapitalLoanNote, Long> {
 
-    List<WorkingCapitalLoanNote> findByWcLoanId(Long wcLoanId);
+    @Query("select e from WorkingCapitalLoanNote e where e.wcLoan.id = :wcLoanId")
+    List<WorkingCapitalLoanNote> findByWcLoanId(@Param("wcLoanId") Long wcLoanId);
 }

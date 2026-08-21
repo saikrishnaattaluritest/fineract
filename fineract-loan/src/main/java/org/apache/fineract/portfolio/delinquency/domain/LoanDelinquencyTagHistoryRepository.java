@@ -22,22 +22,38 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.apache.fineract.portfolio.loanaccount.domain.Loan;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface LoanDelinquencyTagHistoryRepository
         extends JpaRepository<LoanDelinquencyTagHistory, Long>, JpaSpecificationExecutor<LoanDelinquencyTagHistory> {
 
-    LoanDelinquencyTagHistory findFirstByLoanOrderByAddedOnDateDesc(Loan loan);
+    @Query("select h from LoanDelinquencyTagHistory h where h.loan = :loan order by h.addedOnDate desc")
+    List<LoanDelinquencyTagHistory> findFirstByLoanOrderByAddedOnDateDesc_query(@Param("loan") Loan loan, Pageable pageable);
 
-    List<LoanDelinquencyTagHistory> findByLoanOrderByAddedOnDateDesc(Loan loan);
+    default LoanDelinquencyTagHistory findFirstByLoanOrderByAddedOnDateDesc(Loan loan) {
+        List<LoanDelinquencyTagHistory> results = findFirstByLoanOrderByAddedOnDateDesc_query(loan, PageRequest.of(0, 1));
+        return results.isEmpty() ? null : results.get(0);
+    }
 
-    Optional<LoanDelinquencyTagHistory> findByLoanAndLiftedOnDate(Loan loan, LocalDate liftedOnDate);
+    @Query("select h from LoanDelinquencyTagHistory h where h.loan = :loan order by h.addedOnDate desc")
+    List<LoanDelinquencyTagHistory> findByLoanOrderByAddedOnDateDesc(@Param("loan") Loan loan);
 
-    Long countByDelinquencyRangeAndLiftedOnDate(DelinquencyRange delinquencyRange, LocalDate liftedOnDate);
+    @Query("select h from LoanDelinquencyTagHistory h where h.loan = :loan and h.liftedOnDate = :liftedOnDate")
+    Optional<LoanDelinquencyTagHistory> findByLoanAndLiftedOnDate(@Param("loan") Loan loan, @Param("liftedOnDate") LocalDate liftedOnDate);
 
-    Long countByDelinquencyRange(DelinquencyRange delinquencyRange);
+    @Query("select count(h) from LoanDelinquencyTagHistory h where h.delinquencyRange = :delinquencyRange and h.liftedOnDate = :liftedOnDate")
+    Long countByDelinquencyRangeAndLiftedOnDate(@Param("delinquencyRange") DelinquencyRange delinquencyRange,
+            @Param("liftedOnDate") LocalDate liftedOnDate);
 
-    List<LoanDelinquencyTagHistory> findByLoan(Loan loan);
+    @Query("select count(h) from LoanDelinquencyTagHistory h where h.delinquencyRange = :delinquencyRange")
+    Long countByDelinquencyRange(@Param("delinquencyRange") DelinquencyRange delinquencyRange);
+
+    @Query("select h from LoanDelinquencyTagHistory h where h.loan = :loan")
+    List<LoanDelinquencyTagHistory> findByLoan(@Param("loan") Loan loan);
 
 }
