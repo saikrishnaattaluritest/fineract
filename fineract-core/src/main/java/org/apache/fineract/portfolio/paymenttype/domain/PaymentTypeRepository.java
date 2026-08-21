@@ -21,11 +21,14 @@ package org.apache.fineract.portfolio.paymenttype.domain;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 
 public interface PaymentTypeRepository extends JpaRepository<PaymentType, Long>, JpaSpecificationExecutor<PaymentType> {
 
+    @Query("select pt from PaymentType pt order by pt.position asc")
     List<PaymentType> findAllByOrderByPositionAsc();
 
+    @Query("select pt from PaymentType pt where pt.codeName is not null order by pt.position asc")
     List<PaymentType> findAllByCodeNameIsNotNullOrderByPositionAsc();
 
 }

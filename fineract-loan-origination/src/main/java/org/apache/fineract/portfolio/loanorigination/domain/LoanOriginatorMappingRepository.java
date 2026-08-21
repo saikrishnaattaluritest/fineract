@@ -22,13 +22,15 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface LoanOriginatorMappingRepository
         extends JpaRepository<LoanOriginatorMapping, Long>, JpaSpecificationExecutor<LoanOriginatorMapping> {
 
-    List<LoanOriginatorMapping> findByLoanId(Long loanId);
+    @Query("select m from LoanOriginatorMapping m where m.loanId = :loanId")
+    List<LoanOriginatorMapping> findByLoanId(@Param("loanId") Long loanId);
 
     @Query("""
             SELECT m FROM LoanOriginatorMapping m
@@ -39,17 +41,24 @@ public interface LoanOriginatorMappingRepository
             """)
     List<LoanOriginatorMapping> findByLoanIdWithOriginatorDetails(@Param("loanId") Long loanId);
 
-    boolean existsByLoanId(Long loanId);
+    @Query("select case when count(m) > 0 then true else false end from LoanOriginatorMapping m where m.loanId = :loanId")
+    boolean existsByLoanId(@Param("loanId") Long loanId);
 
-    boolean existsByOriginatorId(Long originatorId);
+    @Query("select case when count(m) > 0 then true else false end from LoanOriginatorMapping m where m.originator.id = :originatorId")
+    boolean existsByOriginatorId(@Param("originatorId") Long originatorId);
 
-    List<LoanOriginatorMapping> findByOriginatorId(Long originatorId);
+    @Query("select m from LoanOriginatorMapping m where m.originator.id = :originatorId")
+    List<LoanOriginatorMapping> findByOriginatorId(@Param("originatorId") Long originatorId);
 
-    Optional<LoanOriginatorMapping> findByLoanIdAndOriginatorId(Long loanId, Long originatorId);
+    @Query("select m from LoanOriginatorMapping m where m.loanId = :loanId and m.originator.id = :originatorId")
+    Optional<LoanOriginatorMapping> findByLoanIdAndOriginatorId(@Param("loanId") Long loanId, @Param("originatorId") Long originatorId);
 
-    boolean existsByLoanIdAndOriginatorId(Long loanId, Long originatorId);
+    @Query("select case when count(m) > 0 then true else false end from LoanOriginatorMapping m where m.loanId = :loanId and m.originator.id = :originatorId")
+    boolean existsByLoanIdAndOriginatorId(@Param("loanId") Long loanId, @Param("originatorId") Long originatorId);
 
-    void deleteByLoanIdAndOriginatorId(Long loanId, Long originatorId);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from LoanOriginatorMapping m where m.loanId = :loanId and m.originator.id = :originatorId")
+    void deleteByLoanIdAndOriginatorId(@Param("loanId") Long loanId, @Param("originatorId") Long originatorId);
 
     @org.springframework.data.jpa.repository.Query("""
             SELECT m FROM LoanOriginatorMapping m

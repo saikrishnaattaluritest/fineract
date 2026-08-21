@@ -32,7 +32,9 @@ import org.springframework.data.repository.query.Param;
 public interface LoanInstallmentDelinquencyTagRepository
         extends JpaRepository<LoanInstallmentDelinquencyTag, Long>, JpaSpecificationExecutor<LoanInstallmentDelinquencyTag> {
 
-    Optional<LoanInstallmentDelinquencyTag> findByLoanAndInstallment(Loan loan, LoanRepaymentScheduleInstallment installment);
+    @Query("select t from LoanInstallmentDelinquencyTag t where t.loan = :loan and t.installment = :installment")
+    Optional<LoanInstallmentDelinquencyTag> findByLoanAndInstallment(@Param("loan") Loan loan,
+            @Param("installment") LoanRepaymentScheduleInstallment installment);
 
     @Query("select i from LoanInstallmentDelinquencyTag i where i.loan.id = :loanId")
     List<LoanInstallmentDelinquencyTag> findByLoanId(@Param("loanId") Long loanId);

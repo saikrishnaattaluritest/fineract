@@ -21,11 +21,14 @@ package org.apache.fineract.accounting.retainedearning.domain;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * Repository for retained earning summary entity.
  */
 public interface AccountGLJournalEntryAnnualSummaryRepository extends JpaRepository<AccountGLJournalEntryAnnualSummary, Long> {
 
-    List<AccountGLJournalEntryAnnualSummary> findByYearEndDate(LocalDate yerEndDate);
+    @Query("select s from AccountGLJournalEntryAnnualSummary s where s.yearEndDate = :yerEndDate")
+    List<AccountGLJournalEntryAnnualSummary> findByYearEndDate(@Param("yerEndDate") LocalDate yerEndDate);
 }

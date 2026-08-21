@@ -22,27 +22,73 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanBreachSchedule;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface WorkingCapitalLoanBreachScheduleRepository extends JpaRepository<WorkingCapitalLoanBreachSchedule, Long> {
 
-    List<WorkingCapitalLoanBreachSchedule> findByLoanIdOrderByPeriodNumberAsc(Long loanId);
+    @Query("""
+            select s from WorkingCapitalLoanBreachSchedule s
+            where s.loan.id = :loanId
+            order by s.periodNumber asc
+            """)
+    List<WorkingCapitalLoanBreachSchedule> findByLoanIdOrderByPeriodNumberAsc(@Param("loanId") Long loanId);
 
-    List<WorkingCapitalLoanBreachSchedule> findByLoanIdAndBreachIsNullAndToDateLessThanEqualOrderByPeriodNumberAsc(Long loanId,
-            LocalDate businessDate);
+    @Query("""
+            select s from WorkingCapitalLoanBreachSchedule s
+            where s.loan.id = :loanId and s.breach is null and s.toDate <= :businessDate
+            order by s.periodNumber asc
+            """)
+    List<WorkingCapitalLoanBreachSchedule> findByLoanIdAndBreachIsNullAndToDateLessThanEqualOrderByPeriodNumberAsc(
+            @Param("loanId") Long loanId, @Param("businessDate") LocalDate businessDate);
 
-    boolean existsByLoanId(Long loanId);
+    @Query("select case when count(s) > 0 then true else false end from WorkingCapitalLoanBreachSchedule s where s.loan.id = :loanId")
+    boolean existsByLoanId(@Param("loanId") Long loanId);
 
-    Optional<WorkingCapitalLoanBreachSchedule> findTopByLoanIdOrderByPeriodNumberDesc(Long loanId);
+    @Query("""
+            select s from WorkingCapitalLoanBreachSchedule s
+            where s.loan.id = :loanId
+            order by s.periodNumber desc
+            """)
+    List<WorkingCapitalLoanBreachSchedule> findTopByLoanIdOrderByPeriodNumberDesc_query(@Param("loanId") Long loanId, Pageable pageable);
 
-    Optional<WorkingCapitalLoanBreachSchedule> findTopByLoanIdOrderByPeriodNumberAsc(Long loanId);
+    default Optional<WorkingCapitalLoanBreachSchedule> findTopByLoanIdOrderByPeriodNumberDesc(Long loanId) {
+        return findTopByLoanIdOrderByPeriodNumberDesc_query(loanId, PageRequest.of(0, 1)).stream().findFirst();
+    }
 
-    Optional<WorkingCapitalLoanBreachSchedule> findByLoanIdAndFromDateLessThanEqualAndToDateGreaterThanEqual(Long loanId,
-            LocalDate transactionDate, LocalDate transactionDate1);
+    @Query("""
+            select s from WorkingCapitalLoanBreachSchedule s
+            where s.loan.id = :loanId
+            order by s.periodNumber asc
+            """)
+    List<WorkingCapitalLoanBreachSchedule> findTopByLoanIdOrderByPeriodNumberAsc_query(@Param("loanId") Long loanId, Pageable pageable);
 
-    Optional<WorkingCapitalLoanBreachSchedule> findTopByLoanIdAndBreachTrueOrderByFromDateAsc(Long loanId);
+    default Optional<WorkingCapitalLoanBreachSchedule> findTopByLoanIdOrderByPeriodNumberAsc(Long loanId) {
+        return findTopByLoanIdOrderByPeriodNumberAsc_query(loanId, PageRequest.of(0, 1)).stream().findFirst();
+    }
+
+    @Query("""
+            select s from WorkingCapitalLoanBreachSchedule s
+            where s.loan.id = :loanId and s.fromDate <= :transactionDate and s.toDate >= :transactionDate1
+            """)
+    Optional<WorkingCapitalLoanBreachSchedule> findByLoanIdAndFromDateLessThanEqualAndToDateGreaterThanEqual(
+            @Param("loanId") Long loanId, @Param("transactionDate") LocalDate transactionDate,
+            @Param("transactionDate1") LocalDate transactionDate1);
+
+    @Query("""
+            select s from WorkingCapitalLoanBreachSchedule s
+            where s.loan.id = :loanId and s.breach = true
+            order by s.fromDate asc
+            """)
+    List<WorkingCapitalLoanBreachSchedule> findTopByLoanIdAndBreachTrueOrderByFromDateAsc_query(@Param("loanId") Long loanId,
+            Pageable pageable);
+
+    default Optional<WorkingCapitalLoanBreachSchedule> findTopByLoanIdAndBreachTrueOrderByFromDateAsc(Long loanId) {
+        return findTopByLoanIdAndBreachTrueOrderByFromDateAsc_query(loanId, PageRequest.of(0, 1)).stream().findFirst();
+    }
 
     /**
      * The not yet breached period covering the business date. Periods are built contiguously, so at most one of them

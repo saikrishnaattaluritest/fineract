@@ -39,10 +39,13 @@ import org.springframework.stereotype.Repository;
 public interface CalendarInstanceRepository extends JpaRepository<CalendarInstance, Long>, JpaSpecificationExecutor<CalendarInstance> {
 
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('calId_' + #calendarId + '_entityId_' + #entityId + '_entityTypeId_' + #entityTypeId)")
-    CalendarInstance findByCalendarIdAndEntityIdAndEntityTypeId(Long calendarId, Long entityId, Integer entityTypeId);
+    @Query("select ci from CalendarInstance ci where ci.calendar.id = :calendarId and ci.entityId = :entityId and ci.entityTypeId = :entityTypeId")
+    CalendarInstance findByCalendarIdAndEntityIdAndEntityTypeId(@Param("calendarId") Long calendarId, @Param("entityId") Long entityId,
+            @Param("entityTypeId") Integer entityTypeId);
 
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('entityId_' + #entityId + '_entityTypeId_' + #entityTypeId)")
-    Collection<CalendarInstance> findByEntityIdAndEntityTypeId(Long entityId, Integer entityTypeId);
+    @Query("select ci from CalendarInstance ci where ci.entityId = :entityId and ci.entityTypeId = :entityTypeId")
+    Collection<CalendarInstance> findByEntityIdAndEntityTypeId(@Param("entityId") Long entityId, @Param("entityTypeId") Integer entityTypeId);
 
     /**
      * @param entityId
@@ -54,14 +57,17 @@ public interface CalendarInstanceRepository extends JpaRepository<CalendarInstan
      * @return
      */
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('entityId_' + #entityId + '_entityTypeId_' + #entityTypeId + '_calendarTypeId_' + #calendarTypeId)")
-    CalendarInstance findByEntityIdAndEntityTypeIdAndCalendarTypeId(Long entityId, Integer entityTypeId, Integer calendarTypeId);
+    @Query("select ci from CalendarInstance ci where ci.entityId = :entityId and ci.entityTypeId = :entityTypeId and ci.calendar.typeId = :calendarTypeId")
+    CalendarInstance findByEntityIdAndEntityTypeIdAndCalendarTypeId(@Param("entityId") Long entityId,
+            @Param("entityTypeId") Integer entityTypeId, @Param("calendarTypeId") Integer calendarTypeId);
 
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('findCalendarInstanceByEntityId_entityId_' + #entityId + '_entityTypeId_' + #entityTypeId)")
     @Query("select ci from CalendarInstance ci where ci.entityId = :entityId and ci.entityTypeId = :entityTypeId")
     CalendarInstance findCalendarInstanceByEntityId(@Param("entityId") Long entityId, @Param("entityTypeId") Integer entityTypeId);
 
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('calendarId_' + #calendarId + '_entityTypeId_' + #entityTypeId)")
-    Collection<CalendarInstance> findByCalendarIdAndEntityTypeId(Long calendarId, Integer entityTypeId);
+    @Query("select ci from CalendarInstance ci where ci.calendar.id = :calendarId and ci.entityTypeId = :entityTypeId")
+    Collection<CalendarInstance> findByCalendarIdAndEntityTypeId(@Param("calendarId") Long calendarId, @Param("entityTypeId") Integer entityTypeId);
 
     /** Should use in clause, can I do it without creating a new class? **/
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('groupId_' + #groupId + '_clientId_' + #clientId + '_statuses_' + T(org.springframework.util.StringUtils).collectionToCommaDelimitedString(#loanStatuses))")

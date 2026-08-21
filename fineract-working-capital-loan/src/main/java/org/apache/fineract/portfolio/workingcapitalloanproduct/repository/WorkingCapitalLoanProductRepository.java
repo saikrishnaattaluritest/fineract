@@ -33,11 +33,14 @@ import org.springframework.data.repository.query.Param;
 public interface WorkingCapitalLoanProductRepository
         extends JpaRepository<WorkingCapitalLoanProduct, Long>, JpaSpecificationExecutor<WorkingCapitalLoanProduct> {
 
-    boolean existsByExternalId(ExternalId externalId);
+    @Query("select case when count(e) > 0 then true else false end from WorkingCapitalLoanProduct e where e.externalId = :externalId")
+    boolean existsByExternalId(@Param("externalId") ExternalId externalId);
 
-    boolean existsByName(String name);
+    @Query("select case when count(e) > 0 then true else false end from WorkingCapitalLoanProduct e where e.name = :name")
+    boolean existsByName(@Param("name") String name);
 
-    boolean existsByShortName(String shortName);
+    @Query("select case when count(e) > 0 then true else false end from WorkingCapitalLoanProduct e where e.shortName = :shortName")
+    boolean existsByShortName(@Param("shortName") String shortName);
 
     @Query("""
             SELECT DISTINCT wclp FROM WorkingCapitalLoanProduct wclp
@@ -75,7 +78,9 @@ public interface WorkingCapitalLoanProductRepository
     @Query("select wclp FROM WorkingCapitalLoanProduct wclp where wclp.closeDate is null or wclp.closeDate >= :businessDate")
     List<WorkingCapitalLoanProduct> fetchActiveWorkingCapitalLoanProducts(LocalDate businessDate);
 
-    boolean existsByDelinquencyBucket(DelinquencyBucket delinquencyBucket);
+    @Query("select case when count(e) > 0 then true else false end from WorkingCapitalLoanProduct e where e.delinquencyBucket = :delinquencyBucket")
+    boolean existsByDelinquencyBucket(@Param("delinquencyBucket") DelinquencyBucket delinquencyBucket);
 
-    boolean existsByBreach(WorkingCapitalBreach breach);
+    @Query("select case when count(e) > 0 then true else false end from WorkingCapitalLoanProduct e where e.breach = :breach")
+    boolean existsByBreach(@Param("breach") WorkingCapitalBreach breach);
 }

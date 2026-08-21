@@ -20,11 +20,15 @@ package org.apache.fineract.portfolio.group.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface GroupLevelRepository extends JpaRepository<GroupLevel, Long>, JpaSpecificationExecutor<GroupLevel> {
 
-    GroupLevel findBySuperParent(boolean superParent);
+    @Query("select gl from GroupLevel gl where gl.superParent = :superParent")
+    GroupLevel findBySuperParent(@Param("superParent") boolean superParent);
 
-    GroupLevel findByParentId(Long parentId);
+    @Query("select gl from GroupLevel gl where gl.parentId = :parentId")
+    GroupLevel findByParentId(@Param("parentId") Long parentId);
 
 }

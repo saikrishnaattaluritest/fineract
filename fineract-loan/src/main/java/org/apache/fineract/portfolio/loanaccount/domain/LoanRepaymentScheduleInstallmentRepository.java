@@ -72,7 +72,8 @@ public interface LoanRepaymentScheduleInstallmentRepository
             """)
     List<LoanRepaymentScheduleInstallment> findByLoanId(@Param("loanId") Long loanId);
 
-    long countLoanRepaymentScheduleInstallmentsByLoan_IdAndAdditionalAndIsDownPayment(Long loanId, boolean additional,
-            boolean isDownPayment);
+    @Query("select count(i) from LoanRepaymentScheduleInstallment i where i.loan.id = :loanId and i.additional = :additional and i.isDownPayment = :isDownPayment")
+    long countLoanRepaymentScheduleInstallmentsByLoan_IdAndAdditionalAndIsDownPayment(@Param("loanId") Long loanId,
+            @Param("additional") boolean additional, @Param("isDownPayment") boolean isDownPayment);
 
 }

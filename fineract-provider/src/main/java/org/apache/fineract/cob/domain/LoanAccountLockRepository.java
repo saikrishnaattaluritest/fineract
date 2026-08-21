@@ -32,25 +32,34 @@ public interface LoanAccountLockRepository
         extends AccountLockRepository<LoanAccountLock>, JpaRepository<LoanAccountLock, Long>, JpaSpecificationExecutor<LoanAccountLock> {
 
     @Override
-    Optional<LoanAccountLock> findByLoanIdAndLockOwner(Long loanId, LockOwner lockOwner);
+    @Query("select lck from LoanAccountLock lck where lck.loanId = :loanId and lck.lockOwner = :lockOwner")
+    Optional<LoanAccountLock> findByLoanIdAndLockOwner(@Param("loanId") Long loanId, @Param("lockOwner") LockOwner lockOwner);
 
     @Override
-    void deleteByLoanIdInAndLockOwner(List<Long> loanIds, LockOwner lockOwner);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from LoanAccountLock lck where lck.loanId in :loanIds and lck.lockOwner = :lockOwner")
+    void deleteByLoanIdInAndLockOwner(@Param("loanIds") List<Long> loanIds, @Param("lockOwner") LockOwner lockOwner);
 
     @Override
-    List<LoanAccountLock> findAllByLoanIdIn(List<Long> loanIds);
+    @Query("select lck from LoanAccountLock lck where lck.loanId in :loanIds")
+    List<LoanAccountLock> findAllByLoanIdIn(@Param("loanIds") List<Long> loanIds);
 
     @Override
-    boolean existsByLoanIdAndLockOwner(Long loanId, LockOwner lockOwner);
+    @Query("select case when count(lck) > 0 then true else false end from LoanAccountLock lck where lck.loanId = :loanId and lck.lockOwner = :lockOwner")
+    boolean existsByLoanIdAndLockOwner(@Param("loanId") Long loanId, @Param("lockOwner") LockOwner lockOwner);
 
     @Override
-    boolean existsByLoanIdAndLockOwnerAndErrorIsNotNull(Long loanId, LockOwner lockOwner);
+    @Query("select case when count(lck) > 0 then true else false end from LoanAccountLock lck where lck.loanId = :loanId and lck.lockOwner = :lockOwner and lck.error is not null")
+    boolean existsByLoanIdAndLockOwnerAndErrorIsNotNull(@Param("loanId") Long loanId, @Param("lockOwner") LockOwner lockOwner);
 
     @Override
-    List<LoanAccountLock> findAllByLoanIdInAndLockOwner(List<Long> loanIds, LockOwner lockOwner);
+    @Query("select lck from LoanAccountLock lck where lck.loanId in :loanIds and lck.lockOwner = :lockOwner")
+    List<LoanAccountLock> findAllByLoanIdInAndLockOwner(@Param("loanIds") List<Long> loanIds, @Param("lockOwner") LockOwner lockOwner);
 
     @Override
-    void removeByLockOwnerInAndErrorIsNotNullAndLockPlacedOnCobBusinessDateIsNotNull(List<LockOwner> lockOwners);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from LoanAccountLock lck where lck.lockOwner in :lockOwners and lck.error is not null and lck.lockPlacedOnCobBusinessDate is not null")
+    void removeByLockOwnerInAndErrorIsNotNullAndLockPlacedOnCobBusinessDateIsNotNull(@Param("lockOwners") List<LockOwner> lockOwners);
 
     @Override
     @Modifying(clearAutomatically = true)
@@ -66,5 +75,13 @@ public interface LoanAccountLockRepository
               )
             """)
     int deleteOrphanedLocksForProcessedAccounts(@Param("lockOwners") List<LockOwner> lockOwners);
+
+    @Override
+    @Query("select case when count(lck) > 0 then true else false end from LoanAccountLock lck where lck.loanId in :loanIds and lck.lockOwner in :lockOwners")
+    boolean existsByLoanIdInAndLockOwnerIn(@Param("loanIds") List<Long> loanIds, @Param("lockOwners") List<LockOwner> lockOwners);
+
+    @Override
+    @Query("select case when count(lck) > 0 then true else false end from LoanAccountLock lck where lck.loanId in :loanIds and lck.lockOwner in :lockOwners and lck.error is not null")
+    boolean existsByLoanIdInAndLockOwnerInAndErrorIsNotNull(@Param("loanIds") List<Long> loanIds, @Param("lockOwners") List<LockOwner> lockOwners);
 
 }

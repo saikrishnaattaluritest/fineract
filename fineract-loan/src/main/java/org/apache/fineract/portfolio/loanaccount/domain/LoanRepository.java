@@ -219,6 +219,7 @@ public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificat
     boolean existsLoanByExternalLoanIdAndStatuses(@Param("externalLoanId") ExternalId externalLoanId,
             @Param("loanStatuses") Collection<LoanStatus> loanStatuses);
 
+    @Query("select case when count(l) > 0 then true else false end from Loan l where l.externalId = :externalId")
     boolean existsByExternalId(@Param("externalId") ExternalId externalId);
 
     @Query(FIND_ALL_BY_STATUSES)

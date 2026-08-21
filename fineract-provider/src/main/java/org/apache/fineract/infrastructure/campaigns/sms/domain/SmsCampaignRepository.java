@@ -27,18 +27,25 @@ import org.springframework.data.repository.query.Param;
 
 public interface SmsCampaignRepository extends JpaRepository<SmsCampaign, Long>, JpaSpecificationExecutor<SmsCampaign> {
 
-    List<SmsCampaign> findByCampaignType(Integer campaignType);
+    @Query("select c from SmsCampaign c where c.campaignType = :campaignType")
+    List<SmsCampaign> findByCampaignType(@Param("campaignType") Integer campaignType);
 
-    Collection<SmsCampaign> findByCampaignTypeAndTriggerTypeAndStatus(Integer campaignType, Integer triggerType, Integer status);
+    @Query("select c from SmsCampaign c where c.campaignType = :campaignType and c.triggerType = :triggerType and c.status = :status")
+    Collection<SmsCampaign> findByCampaignTypeAndTriggerTypeAndStatus(@Param("campaignType") Integer campaignType,
+            @Param("triggerType") Integer triggerType, @Param("status") Integer status);
 
-    Collection<SmsCampaign> findByTriggerTypeAndStatus(Integer triggerType, Integer status);
+    @Query("select c from SmsCampaign c where c.triggerType = :triggerType and c.status = :status")
+    Collection<SmsCampaign> findByTriggerTypeAndStatus(@Param("triggerType") Integer triggerType, @Param("status") Integer status);
 
-    Collection<SmsCampaign> findByTriggerType(Integer triggerType);
+    @Query("select c from SmsCampaign c where c.triggerType = :triggerType")
+    Collection<SmsCampaign> findByTriggerType(@Param("triggerType") Integer triggerType);
 
     @Query("SELECT campaign FROM SmsCampaign campaign WHERE campaign.paramValue LIKE :reportPattern AND campaign.triggerType=:triggerType AND campaign.status=300")
     List<SmsCampaign> findActiveSmsCampaigns(@Param("reportPattern") String reportPattern, @Param("triggerType") Integer triggerType);
 
-    boolean existsByCampaignName(String campaignName);
+    @Query("select case when count(c) > 0 then true else false end from SmsCampaign c where c.campaignName = :campaignName")
+    boolean existsByCampaignName(@Param("campaignName") String campaignName);
 
-    boolean existsByCampaignNameAndIdNot(String campaignName, Long id);
+    @Query("select case when count(c) > 0 then true else false end from SmsCampaign c where c.campaignName = :campaignName and c.id <> :id")
+    boolean existsByCampaignNameAndIdNot(@Param("campaignName") String campaignName, @Param("id") Long id);
 }

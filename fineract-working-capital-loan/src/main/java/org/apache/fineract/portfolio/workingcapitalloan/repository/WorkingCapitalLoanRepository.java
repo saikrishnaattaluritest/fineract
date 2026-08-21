@@ -36,11 +36,14 @@ import org.springframework.data.repository.query.Param;
 public interface WorkingCapitalLoanRepository extends JpaRepository<WorkingCapitalLoan, Long>, JpaSpecificationExecutor<WorkingCapitalLoan>,
         CrudRepository<WorkingCapitalLoan, Long> {
 
-    boolean existsByExternalId(ExternalId externalId);
+    @Query("select case when count(wcl) > 0 then true else false end from WorkingCapitalLoan wcl where wcl.externalId = :externalId")
+    boolean existsByExternalId(@Param("externalId") ExternalId externalId);
 
-    boolean existsByAccountNumber(String accountNumber);
+    @Query("select case when count(wcl) > 0 then true else false end from WorkingCapitalLoan wcl where wcl.accountNumber = :accountNumber")
+    boolean existsByAccountNumber(@Param("accountNumber") String accountNumber);
 
-    Optional<WorkingCapitalLoan> findByExternalId(ExternalId externalId);
+    @Query("select wcl from WorkingCapitalLoan wcl where wcl.externalId = :externalId")
+    Optional<WorkingCapitalLoan> findByExternalId(@Param("externalId") ExternalId externalId);
 
     @Query("""
             SELECT DISTINCT wcl FROM WorkingCapitalLoan wcl
@@ -108,9 +111,11 @@ public interface WorkingCapitalLoanRepository extends JpaRepository<WorkingCapit
     @Query("select min(d.actualDisbursementDate) from WorkingCapitalLoanDisbursementDetails d where d.wcLoan.id = :loanId and d.actualDisbursementDate is not null")
     Optional<LocalDate> findFirstActualDisbursementDate(@Param("loanId") Long loanId);
 
-    boolean existsByLoanProduct_Id(Long productId);
+    @Query("select case when count(wcl) > 0 then true else false end from WorkingCapitalLoan wcl where wcl.loanProduct.id = :productId")
+    boolean existsByLoanProduct_Id(@Param("productId") Long productId);
 
-    List<WorkingCapitalLoan> findByClient_Id(Long clientId);
+    @Query("select wcl from WorkingCapitalLoan wcl where wcl.client.id = :clientId")
+    List<WorkingCapitalLoan> findByClient_Id(@Param("clientId") Long clientId);
 
     @Query("""
             SELECT max(loan.loanProductCounter)

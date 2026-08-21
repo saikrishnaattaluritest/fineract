@@ -21,9 +21,11 @@ package org.apache.fineract.portfolio.loanaccount.domain.reaging;
 // TODO FINERACT-1932-Fineract modularization: Move to fineract-progressive-loan module after refactor of Loan and LoanTransaction classes
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface LoanReAgingParameterRepository extends JpaRepository<LoanReAgeParameter, Long> {
 
+    @Query("select p from LoanReAgeParameter p where p.loanTransaction.id = :loanTransactionId")
     Optional<LoanReAgeParameter> findByLoanTransactionId(@Param("loanTransactionId") Long loanTransactionId);
 }

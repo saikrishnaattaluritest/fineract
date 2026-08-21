@@ -33,14 +33,35 @@ import org.springframework.stereotype.Repository;
 public interface WorkingCapitalLoanTransactionRelationRepository
         extends JpaRepository<WorkingCapitalLoanTransactionRelation, Long>, CrudRepository<WorkingCapitalLoanTransactionRelation, Long> {
 
+    @Query("""
+            select r from WorkingCapitalLoanTransactionRelation r
+            where r.toTransaction = :relatedDisbursementTransaction
+              and r.fromTransaction.reversed = :reversed
+              and r.fromTransaction.transactionType = :transactionType
+            """)
     Optional<WorkingCapitalLoanTransactionRelation> findByToTransactionAndFromTransactionReversedAndFromTransactionTransactionType(
-            WorkingCapitalLoanTransaction relatedDisbursementTransaction, boolean reversed, LoanTransactionType transactionType);
+            @Param("relatedDisbursementTransaction") WorkingCapitalLoanTransaction relatedDisbursementTransaction,
+            @Param("reversed") boolean reversed, @Param("transactionType") LoanTransactionType transactionType);
 
+    @Query("""
+            select r from WorkingCapitalLoanTransactionRelation r
+            where r.toTransaction = :relatedDisbursementTransaction
+              and r.fromTransaction.reversed = :reversed
+              and r.fromTransaction.transactionType = :transactionType
+            """)
     List<WorkingCapitalLoanTransactionRelation> findAllByToTransactionAndFromTransactionReversedAndFromTransactionTransactionType(
-            WorkingCapitalLoanTransaction relatedDisbursementTransaction, boolean reversed, LoanTransactionType transactionType);
+            @Param("relatedDisbursementTransaction") WorkingCapitalLoanTransaction relatedDisbursementTransaction,
+            @Param("reversed") boolean reversed, @Param("transactionType") LoanTransactionType transactionType);
 
+    @Query("""
+            select r from WorkingCapitalLoanTransactionRelation r
+            where r.toCharge = :toCharge
+              and r.fromTransaction.reversed = :reversed
+              and r.fromTransaction.transactionType = :transactionType
+            """)
     List<WorkingCapitalLoanTransactionRelation> findAllByToChargeAndFromTransactionReversedAndFromTransactionTransactionType(
-            WorkingCapitalLoanCharge toCharge, boolean reversed, LoanTransactionType transactionType);
+            @Param("toCharge") WorkingCapitalLoanCharge toCharge, @Param("reversed") boolean reversed,
+            @Param("transactionType") LoanTransactionType transactionType);
 
     @Query("""
             SELECT r.toCharge.id, SUM(r.fromTransaction.transactionAmount)

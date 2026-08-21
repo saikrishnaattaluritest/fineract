@@ -25,7 +25,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface TemplateRepository extends JpaRepository<Template, Long> {
 
-    List<Template> findByEntityAndType(TemplateEntity entity, TemplateType templateType);
+    @Query("select t from Template t where t.entity = :entity and t.type = :templateType")
+    List<Template> findByEntityAndType(@Param("entity") TemplateEntity entity, @Param("templateType") TemplateType templateType);
 
     @Query("select t from Template as t left join t.mappers as m where m.mapperkey = :mapperkey and m.mappervalue = :mappervalue")
     List<Template> findByTemplateMapper(@Param("mapperkey") String mapperkey, @Param("mappervalue") String mappervalue);

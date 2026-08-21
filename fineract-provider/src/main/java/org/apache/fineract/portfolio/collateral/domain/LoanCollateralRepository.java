@@ -20,8 +20,11 @@ package org.apache.fineract.portfolio.collateral.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface LoanCollateralRepository extends JpaRepository<LoanCollateral, Long>, JpaSpecificationExecutor<LoanCollateral> {
 
-    LoanCollateral findByLoanIdAndId(Long loanId, Long id);
+    @Query("select lc from LoanCollateral lc where lc.loan.id = :loanId and lc.id = :id")
+    LoanCollateral findByLoanIdAndId(@Param("loanId") Long loanId, @Param("id") Long id);
 }

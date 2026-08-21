@@ -30,13 +30,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface WorkingCapitalLoanDelinquencyActionRepository extends JpaRepository<WorkingCapitalLoanDelinquencyAction, Long> {
 
-    List<WorkingCapitalLoanDelinquencyAction> findByWorkingCapitalLoanIdOrderById(Long workingCapitalLoanId);
+    @Query("select e from WorkingCapitalLoanDelinquencyAction e where e.workingCapitalLoan.id = :workingCapitalLoanId order by e.id asc")
+    List<WorkingCapitalLoanDelinquencyAction> findByWorkingCapitalLoanIdOrderById(@Param("workingCapitalLoanId") Long workingCapitalLoanId);
 
-    List<WorkingCapitalLoanDelinquencyAction> findByWorkingCapitalLoanIdAndActionOrderByIdDesc(Long workingCapitalLoanId,
-            DelinquencyAction action);
+    @Query("select e from WorkingCapitalLoanDelinquencyAction e where e.workingCapitalLoan.id = :workingCapitalLoanId and e.action = :action order by e.id desc")
+    List<WorkingCapitalLoanDelinquencyAction> findByWorkingCapitalLoanIdAndActionOrderByIdDesc(
+            @Param("workingCapitalLoanId") Long workingCapitalLoanId, @Param("action") DelinquencyAction action);
 
-    List<WorkingCapitalLoanDelinquencyAction> findByWorkingCapitalLoanIdAndActionOrderByStartDateAsc(Long workingCapitalLoanId,
-            DelinquencyAction action);
+    @Query("select e from WorkingCapitalLoanDelinquencyAction e where e.workingCapitalLoan.id = :workingCapitalLoanId and e.action = :action order by e.startDate asc")
+    List<WorkingCapitalLoanDelinquencyAction> findByWorkingCapitalLoanIdAndActionOrderByStartDateAsc(
+            @Param("workingCapitalLoanId") Long workingCapitalLoanId, @Param("action") DelinquencyAction action);
 
     @Query("""
             select case when count(action) > 0 then true else false end from WorkingCapitalLoanDelinquencyAction action

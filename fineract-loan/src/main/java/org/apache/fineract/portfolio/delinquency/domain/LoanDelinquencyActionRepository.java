@@ -38,6 +38,7 @@ public interface LoanDelinquencyActionRepository
     Page<LoanDelinquencyAction> getEffectiveDelinquencyActionForLoan(@Param("loan_id") Long loan_id,
             @Param("business_date") LocalDate business_date, Pageable page);
 
-    List<LoanDelinquencyAction> findByLoanOrderById(Loan loan);
+    @Query("select da from LoanDelinquencyAction da where da.loan = :loan order by da.id")
+    List<LoanDelinquencyAction> findByLoanOrderById(@Param("loan") Loan loan);
 
 }

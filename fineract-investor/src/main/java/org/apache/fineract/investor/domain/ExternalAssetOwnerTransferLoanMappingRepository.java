@@ -22,15 +22,20 @@ import java.util.Optional;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface ExternalAssetOwnerTransferLoanMappingRepository extends JpaRepository<ExternalAssetOwnerTransferLoanMapping, Long>,
         JpaSpecificationExecutor<ExternalAssetOwnerTransferLoanMapping> {
 
-    void deleteByLoanIdAndOwnerTransfer(Long loanId, ExternalAssetOwnerTransfer externalAssetOwnerTransfer);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from ExternalAssetOwnerTransferLoanMapping m where m.loanId = :loanId and m.ownerTransfer = :ownerTransfer")
+    void deleteByLoanIdAndOwnerTransfer(@Param("loanId") Long loanId,
+            @Param("ownerTransfer") ExternalAssetOwnerTransfer externalAssetOwnerTransfer);
 
-    Optional<ExternalAssetOwnerTransferLoanMapping> findByLoanId(Long loanId);
+    @Query("select m from ExternalAssetOwnerTransferLoanMapping m where m.loanId = :loanId")
+    Optional<ExternalAssetOwnerTransferLoanMapping> findByLoanId(@Param("loanId") Long loanId);
 
     @Query("SELECT mapping FROM ExternalAssetOwnerTransferLoanMapping mapping WHERE mapping.ownerTransfer.externalLoanId =:externalLoanId")
     Optional<ExternalAssetOwnerTransferLoanMapping> findByLoanExternalId(@Param("externalLoanId") ExternalId externalLoanId);

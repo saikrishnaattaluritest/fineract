@@ -20,9 +20,12 @@ package org.apache.fineract.infrastructure.jobs.service.aggregationjob.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface JournalEntrySummaryRepository extends JpaRepository<JournalEntrySummary, Long> {
 
-    @Modifying
-    void deleteByJobExecutionId(Long jobExecutionId);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from JournalEntrySummary jes where jes.jobExecutionId = :jobExecutionId")
+    void deleteByJobExecutionId(@Param("jobExecutionId") Long jobExecutionId);
 }

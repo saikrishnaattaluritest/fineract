@@ -24,6 +24,7 @@ import java.util.Optional;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -32,11 +33,14 @@ import org.springframework.data.repository.query.Param;
 public interface ExternalAssetOwnerTransferRepository
         extends JpaRepository<ExternalAssetOwnerTransfer, Long>, JpaSpecificationExecutor<ExternalAssetOwnerTransfer> {
 
-    Page<ExternalAssetOwnerTransfer> findAllByLoanId(Long loanId, PageRequest pageable);
+    @Query("select e from ExternalAssetOwnerTransfer e where e.loanId = :loanId")
+    Page<ExternalAssetOwnerTransfer> findAllByLoanId(@Param("loanId") Long loanId, PageRequest pageable);
 
-    Page<ExternalAssetOwnerTransfer> findAllByExternalLoanId(ExternalId externalLoanId, PageRequest pageable);
+    @Query("select e from ExternalAssetOwnerTransfer e where e.externalLoanId = :externalLoanId")
+    Page<ExternalAssetOwnerTransfer> findAllByExternalLoanId(@Param("externalLoanId") ExternalId externalLoanId, PageRequest pageable);
 
-    Page<ExternalAssetOwnerTransfer> findAllByExternalId(ExternalId externalId, PageRequest pageable);
+    @Query("select e from ExternalAssetOwnerTransfer e where e.externalId = :externalId")
+    Page<ExternalAssetOwnerTransfer> findAllByExternalId(@Param("externalId") ExternalId externalId, PageRequest pageable);
 
     @Query("select e from ExternalAssetOwnerTransfer e where e.loanId = :loanId and e.id = (select max(ex.id) from ExternalAssetOwnerTransfer ex where ex.loanId = :loanId)")
     Optional<ExternalAssetOwnerTransfer> findLatestByLoanId(@Param("loanId") Long loanId);
@@ -51,7 +55,13 @@ public interface ExternalAssetOwnerTransferRepository
     List<ExternalAssetOwnerTransfer> findEffectiveTransfersOrderByIdDesc(@Param("loanId") Long loanId,
             @Param("effectiveDate") LocalDate effectiveDate);
 
-    Optional<ExternalAssetOwnerTransfer> findFirstByExternalIdOrderByIdAsc(ExternalId externalTransferId);
+    @Query("select e from ExternalAssetOwnerTransfer e where e.externalId = :externalTransferId order by e.id asc")
+    List<ExternalAssetOwnerTransfer> findFirstByExternalIdOrderByIdAsc_query(@Param("externalTransferId") ExternalId externalTransferId,
+            Pageable pageable);
+
+    default Optional<ExternalAssetOwnerTransfer> findFirstByExternalIdOrderByIdAsc(ExternalId externalTransferId) {
+        return findFirstByExternalIdOrderByIdAsc_query(externalTransferId, PageRequest.of(0, 1)).stream().findFirst();
+    }
 
     @Query("select max(e.id) from ExternalAssetOwnerTransfer e where e.externalId = :externalTransferId")
     Optional<Long> findLastByExternalIdOrderByIdDesc(@Param("externalTransferId") ExternalId externalTransferId);

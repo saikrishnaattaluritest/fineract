@@ -38,7 +38,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface LoanTransactionRepository extends JpaRepository<LoanTransaction, Long>, JpaSpecificationExecutor<LoanTransaction> {
 
-    Optional<LoanTransaction> findByIdAndLoanId(Long transactionId, Long loanId);
+    @Query("select lt from LoanTransaction lt where lt.id = :transactionId and lt.loan.id = :loanId")
+    Optional<LoanTransaction> findByIdAndLoanId(@Param("transactionId") Long transactionId, @Param("loanId") Long loanId);
 
     @Query("""
             SELECT new org.apache.fineract.portfolio.loanaccount.data.LoanScheduleDelinquencyData(

@@ -30,9 +30,12 @@ import org.springframework.stereotype.Repository;
 public interface WorkingCapitalLoanOriginatorMappingRepository
         extends JpaRepository<WorkingCapitalLoanOriginatorMapping, Long>, JpaSpecificationExecutor<WorkingCapitalLoanOriginatorMapping> {
 
-    Optional<WorkingCapitalLoanOriginatorMapping> findByLoanIdAndOriginatorId(Long loanId, Long originatorId);
+    @Query("select m from WorkingCapitalLoanOriginatorMapping m where m.loanId = :loanId and m.originator.id = :originatorId")
+    Optional<WorkingCapitalLoanOriginatorMapping> findByLoanIdAndOriginatorId(@Param("loanId") Long loanId,
+            @Param("originatorId") Long originatorId);
 
-    boolean existsByLoanIdAndOriginatorId(Long loanId, Long originatorId);
+    @Query("select case when count(m) > 0 then true else false end from WorkingCapitalLoanOriginatorMapping m where m.loanId = :loanId and m.originator.id = :originatorId")
+    boolean existsByLoanIdAndOriginatorId(@Param("loanId") Long loanId, @Param("originatorId") Long originatorId);
 
     @Query("""
             SELECT m FROM WorkingCapitalLoanOriginatorMapping m

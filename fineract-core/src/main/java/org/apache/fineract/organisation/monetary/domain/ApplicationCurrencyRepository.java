@@ -38,7 +38,8 @@ public interface ApplicationCurrencyRepository
     String FIND_CURRENCY_DETAILS = "SELECT new org.apache.fineract.organisation.monetary.data.CurrencyData(ac.code, ac.name, ac.decimalPlaces, ac.inMultiplesOf, ac.displaySymbol, ac.nameCode) FROM ApplicationCurrency ac ";
 
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('entity_' + #currencyCode)")
-    ApplicationCurrency findOneByCode(String currencyCode);
+    @Query("select ac from ApplicationCurrency ac where ac.code = :currencyCode")
+    ApplicationCurrency findOneByCode(@Param("currencyCode") String currencyCode);
 
     @Cacheable(key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat('data_' + #currencyCode)")
     @Query(FIND_CURRENCY_DETAILS + " WHERE ac.code = :code")

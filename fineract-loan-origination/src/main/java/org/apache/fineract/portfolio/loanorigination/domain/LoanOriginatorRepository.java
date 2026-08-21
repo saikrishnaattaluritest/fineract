@@ -28,11 +28,14 @@ import org.springframework.data.repository.query.Param;
 
 public interface LoanOriginatorRepository extends JpaRepository<LoanOriginator, Long>, JpaSpecificationExecutor<LoanOriginator> {
 
-    Optional<LoanOriginator> findByExternalId(ExternalId externalId);
+    @Query("select lo from LoanOriginator lo where lo.externalId = :externalId")
+    Optional<LoanOriginator> findByExternalId(@Param("externalId") ExternalId externalId);
 
-    boolean existsByExternalId(ExternalId externalId);
+    @Query("select case when count(lo) > 0 then true else false end from LoanOriginator lo where lo.externalId = :externalId")
+    boolean existsByExternalId(@Param("externalId") ExternalId externalId);
 
-    List<LoanOriginator> findByStatus(LoanOriginatorStatus status);
+    @Query("select lo from LoanOriginator lo where lo.status = :status")
+    List<LoanOriginator> findByStatus(@Param("status") LoanOriginatorStatus status);
 
     @Query("SELECT lo FROM LoanOriginator lo LEFT JOIN FETCH lo.originatorType LEFT JOIN FETCH lo.channelType")
     List<LoanOriginator> findAllWithCodeValues();

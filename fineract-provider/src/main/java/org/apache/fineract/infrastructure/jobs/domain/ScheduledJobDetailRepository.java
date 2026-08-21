@@ -47,7 +47,8 @@ public interface ScheduledJobDetailRepository
     @Query("select jobDetail from ScheduledJobDetail jobDetail where jobDetail.nodeId = :nodeId or jobDetail.nodeId = 0")
     List<ScheduledJobDetail> findAllJobs(@Param("nodeId") Integer nodeId);
 
-    ScheduledJobDetail findByJobName(String jobName);
+    @Query("select jobDetail from ScheduledJobDetail jobDetail where jobDetail.jobName = :jobName")
+    ScheduledJobDetail findByJobName(@Param("jobName") String jobName);
 
     String GET_DATA = "select new org.apache.fineract.infrastructure.jobs.data.JobDetailData(j.id, j.jobDisplayName, j.shortName, j.nextRunTime, "
             + "j.errorLog, j.cronExpression, j.activeSchedular, j.currentlyRunning, "
@@ -63,7 +64,8 @@ public interface ScheduledJobDetailRepository
     @Query(GET_DATA + "order by j.id")
     List<JobDetailData> getAllData();
 
-    boolean existsByShortName(String shortName);
+    @Query("select case when count(jobDetail) > 0 then true else false end from ScheduledJobDetail jobDetail where jobDetail.shortName = :shortName")
+    boolean existsByShortName(@Param("shortName") String shortName);
 
     @Query("select j.id from ScheduledJobDetail j where j.shortName = :shortName")
     Optional<Long> findIdByShortName(@Param("shortName") String shortName);

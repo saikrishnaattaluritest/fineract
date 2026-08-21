@@ -22,10 +22,13 @@ import org.apache.fineract.useradministration.domain.AppUser;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 @ConditionalOnProperty("fineract.security.2fa.enabled")
 public interface TFAccessTokenRepository extends JpaRepository<TFAccessToken, Long>, JpaSpecificationExecutor<TFAccessToken> {
 
-    TFAccessToken findByUserAndToken(AppUser user, String token);
+    @Query("select t from TFAccessToken t where t.user = :user and t.token = :token")
+    TFAccessToken findByUserAndToken(@Param("user") AppUser user, @Param("token") String token);
 
 }

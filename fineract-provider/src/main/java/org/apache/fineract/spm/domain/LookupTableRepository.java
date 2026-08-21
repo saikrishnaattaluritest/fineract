@@ -20,10 +20,14 @@ package org.apache.fineract.spm.domain;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface LookupTableRepository extends JpaRepository<LookupTable, Long> {
 
-    List<LookupTable> findBySurvey(Survey survey);
+    @Query("select lt from LookupTable lt where lt.survey = :survey")
+    List<LookupTable> findBySurvey(@Param("survey") Survey survey);
 
-    List<LookupTable> findByKey(String spmKey);
+    @Query("select lt from LookupTable lt where lt.key = :spmKey")
+    List<LookupTable> findByKey(@Param("spmKey") String spmKey);
 }

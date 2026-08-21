@@ -36,11 +36,25 @@ import org.springframework.data.repository.query.Param;
 
 public interface WorkingCapitalLoanTransactionRepository extends JpaRepository<WorkingCapitalLoanTransaction, Long> {
 
-    List<WorkingCapitalLoanTransaction> findByWcLoan_IdOrderByTransactionDateAscIdAsc(Long wcLoanId);
+    @Query("""
+            select t from WorkingCapitalLoanTransaction t
+            where t.wcLoan.id = :wcLoanId
+            order by t.transactionDate asc, t.id asc
+            """)
+    List<WorkingCapitalLoanTransaction> findByWcLoan_IdOrderByTransactionDateAscIdAsc(@Param("wcLoanId") Long wcLoanId);
 
-    Page<WorkingCapitalLoanTransaction> findByWcLoan_IdOrderByTransactionDateAscIdAsc(Long wcLoanId, Pageable pageable);
+    @Query("""
+            select t from WorkingCapitalLoanTransaction t
+            where t.wcLoan.id = :wcLoanId
+            order by t.transactionDate asc, t.id asc
+            """)
+    Page<WorkingCapitalLoanTransaction> findByWcLoan_IdOrderByTransactionDateAscIdAsc(@Param("wcLoanId") Long wcLoanId, Pageable pageable);
 
-    Optional<WorkingCapitalLoanTransaction> findByIdAndWcLoan_Id(Long id, Long wcLoanId);
+    @Query("""
+            select t from WorkingCapitalLoanTransaction t
+            where t.id = :id and t.wcLoan.id = :wcLoanId
+            """)
+    Optional<WorkingCapitalLoanTransaction> findByIdAndWcLoan_Id(@Param("id") Long id, @Param("wcLoanId") Long wcLoanId);
 
     @Query("""
             select t from WorkingCapitalLoanTransaction t
@@ -76,12 +90,26 @@ public interface WorkingCapitalLoanTransactionRepository extends JpaRepository<W
     BigDecimal sumDiscountFeeAdjustmentsAfter(@Param("wcLoanId") Long wcLoanId,
             @Param("transactionType") LoanTransactionType transactionType, @Param("date") LocalDate date);
 
-    Optional<WorkingCapitalLoanTransaction> findByWcLoan_IdAndExternalId(Long wcLoanId, ExternalId externalId);
+    @Query("""
+            select t from WorkingCapitalLoanTransaction t
+            where t.wcLoan.id = :wcLoanId and t.externalId = :externalId
+            """)
+    Optional<WorkingCapitalLoanTransaction> findByWcLoan_IdAndExternalId(@Param("wcLoanId") Long wcLoanId,
+            @Param("externalId") ExternalId externalId);
 
-    boolean existsByExternalId(ExternalId externalId);
+    @Query("""
+            select case when count(t) > 0 then true else false end from WorkingCapitalLoanTransaction t
+            where t.externalId = :externalId
+            """)
+    boolean existsByExternalId(@Param("externalId") ExternalId externalId);
 
-    List<WorkingCapitalLoanTransaction> findByWcLoan_IdAndTransactionDateGreaterThanEqualOrderByTransactionDateAscIdAsc(Long wcLoanId,
-            LocalDate boundaryDate);
+    @Query("""
+            select t from WorkingCapitalLoanTransaction t
+            where t.wcLoan.id = :wcLoanId and t.transactionDate >= :boundaryDate
+            order by t.transactionDate asc, t.id asc
+            """)
+    List<WorkingCapitalLoanTransaction> findByWcLoan_IdAndTransactionDateGreaterThanEqualOrderByTransactionDateAscIdAsc(
+            @Param("wcLoanId") Long wcLoanId, @Param("boundaryDate") LocalDate boundaryDate);
 
     @Query("""
             SELECT t.transactionDate, SUM(t.transactionAmount)

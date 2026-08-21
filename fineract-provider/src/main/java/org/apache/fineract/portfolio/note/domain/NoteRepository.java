@@ -34,31 +34,43 @@ import org.springframework.data.repository.query.Param;
 
 public interface NoteRepository extends JpaRepository<Note, Long>, JpaSpecificationExecutor<Note> {
 
-    List<Note> findByLoanId(Long id);
+    @Query("select n from Note n where n.loan.id = :id")
+    List<Note> findByLoanId(@Param("id") Long id);
 
-    List<Note> findByClient(Client id);
+    @Query("select n from Note n where n.client = :id")
+    List<Note> findByClient(@Param("id") Client id);
 
-    List<Note> findByGroup(Group group);
+    @Query("select n from Note n where n.group = :group")
+    List<Note> findByGroup(@Param("group") Group group);
 
-    Note findByLoanAndId(Loan loanId, Long id);
+    @Query("select n from Note n where n.loan = :loanId and n.id = :id")
+    Note findByLoanAndId(@Param("loanId") Loan loanId, @Param("id") Long id);
 
-    Note findByClientAndId(Client client, Long id);
+    @Query("select n from Note n where n.client = :client and n.id = :id")
+    Note findByClientAndId(@Param("client") Client client, @Param("id") Long id);
 
-    Note findByGroupAndId(Group group, Long id);
+    @Query("select n from Note n where n.group = :group and n.id = :id")
+    Note findByGroupAndId(@Param("group") Group group, @Param("id") Long id);
 
-    Note findByLoanTransactionAndId(LoanTransaction loanTransaction, Long id);
+    @Query("select n from Note n where n.loanTransaction = :loanTransaction and n.id = :id")
+    Note findByLoanTransactionAndId(@Param("loanTransaction") LoanTransaction loanTransaction, @Param("id") Long id);
 
-    List<Note> findBySavingsAccount(SavingsAccount savingAccount);
+    @Query("select n from Note n where n.savingsAccount = :savingAccount")
+    List<Note> findBySavingsAccount(@Param("savingAccount") SavingsAccount savingAccount);
 
-    Note findBySavingsAccountAndId(SavingsAccount savingAccount, Long id);
+    @Query("select n from Note n where n.savingsAccount = :savingAccount and n.id = :id")
+    Note findBySavingsAccountAndId(@Param("savingAccount") SavingsAccount savingAccount, @Param("id") Long id);
 
     @Query("select note from Note note where note.savingsTransaction.id = :savingsTransactionId")
     List<Note> findBySavingsTransactionId(@Param("savingsTransactionId") Long savingsTransactionId);
 
-    Note findBySavingsTransactionAndId(SavingsAccountTransaction savingsTransaction, Long id);
+    @Query("select n from Note n where n.savingsTransaction = :savingsTransaction and n.id = :id")
+    Note findBySavingsTransactionAndId(@Param("savingsTransaction") SavingsAccountTransaction savingsTransaction, @Param("id") Long id);
 
-    Note findByShareAccountAndId(ShareAccount shareAccount, Long id);
+    @Query("select n from Note n where n.shareAccount = :shareAccount and n.id = :id")
+    Note findByShareAccountAndId(@Param("shareAccount") ShareAccount shareAccount, @Param("id") Long id);
 
-    @Modifying
-    void deleteAllBySavingsAccount(SavingsAccount savingsAccount);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from Note n where n.savingsAccount = :savingsAccount")
+    void deleteAllBySavingsAccount(@Param("savingsAccount") SavingsAccount savingsAccount);
 }

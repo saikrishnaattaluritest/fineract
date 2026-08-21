@@ -22,10 +22,14 @@ import java.util.List;
 import org.apache.fineract.portfolio.loanaccount.domain.Loan;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface GuarantorRepository extends JpaRepository<Guarantor, Long>, JpaSpecificationExecutor<Guarantor> {
 
-    Guarantor findByLoanAndId(Loan loan, Long id);
+    @Query("select g from Guarantor g where g.loan = :loan and g.id = :id")
+    Guarantor findByLoanAndId(@Param("loan") Loan loan, @Param("id") Long id);
 
-    List<Guarantor> findByLoan(Loan loan);
+    @Query("select g from Guarantor g where g.loan = :loan")
+    List<Guarantor> findByLoan(@Param("loan") Loan loan);
 }

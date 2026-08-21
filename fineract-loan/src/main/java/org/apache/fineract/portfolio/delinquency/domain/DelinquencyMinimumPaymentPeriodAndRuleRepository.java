@@ -22,9 +22,12 @@ package org.apache.fineract.portfolio.delinquency.domain;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface DelinquencyMinimumPaymentPeriodAndRuleRepository extends JpaRepository<DelinquencyMinimumPaymentPeriodAndRule, Long>,
         JpaSpecificationExecutor<DelinquencyMinimumPaymentPeriodAndRule> {
 
-    Optional<DelinquencyMinimumPaymentPeriodAndRule> findByBucketId(Long bucketId);
+    @Query("select r from DelinquencyMinimumPaymentPeriodAndRule r where r.bucket.id = :bucketId")
+    Optional<DelinquencyMinimumPaymentPeriodAndRule> findByBucketId(@Param("bucketId") Long bucketId);
 }

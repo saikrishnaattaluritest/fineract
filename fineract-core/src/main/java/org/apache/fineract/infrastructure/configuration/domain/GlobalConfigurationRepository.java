@@ -20,9 +20,12 @@ package org.apache.fineract.infrastructure.configuration.domain;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface GlobalConfigurationRepository
         extends JpaRepository<GlobalConfigurationProperty, Long>, JpaSpecificationExecutor<GlobalConfigurationProperty> {
 
-    GlobalConfigurationProperty findOneByName(String name);
+    @Query("select g from GlobalConfigurationProperty g where g.name = :name")
+    GlobalConfigurationProperty findOneByName(@Param("name") String name);
 }

@@ -21,10 +21,13 @@ package org.apache.fineract.portfolio.delinquency.domain;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface DelinquencyBucketMappingsRepository
         extends JpaRepository<DelinquencyBucketMappings, Long>, JpaSpecificationExecutor<DelinquencyBucketMappings> {
 
-    List<DelinquencyBucketMappings> findByDelinquencyBucket(DelinquencyBucket delinquencyBucket);
+    @Query("select m from DelinquencyBucketMappings m where m.delinquencyBucket = :delinquencyBucket")
+    List<DelinquencyBucketMappings> findByDelinquencyBucket(@Param("delinquencyBucket") DelinquencyBucket delinquencyBucket);
 
 }

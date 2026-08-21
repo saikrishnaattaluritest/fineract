@@ -22,8 +22,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface SmsMessageRepository extends JpaRepository<SmsMessage, Long>, JpaSpecificationExecutor<SmsMessage> {
 
-    Page<SmsMessage> findByStatusType(Integer status, Pageable pageable);
+    @Query("select s from SmsMessage s where s.statusType = :status")
+    Page<SmsMessage> findByStatusType(@Param("status") Integer status, Pageable pageable);
 }

@@ -35,9 +35,11 @@ import org.springframework.stereotype.Repository;
 public interface WorkingCapitalLoanChargeRepository
         extends JpaRepository<WorkingCapitalLoanCharge, Long>, CrudRepository<WorkingCapitalLoanCharge, Long> {
 
-    Long findIdByExternalId(ExternalId externalId);
+    @Query("select e.id from WorkingCapitalLoanCharge e where e.externalId = :externalId")
+    Long findIdByExternalId(@Param("externalId") ExternalId externalId);
 
-    List<WorkingCapitalLoanCharge> findByLoanIdAndActiveTrueOrderByDueDateAscIdAsc(Long loanId);
+    @Query("select e from WorkingCapitalLoanCharge e where e.loan.id = :loanId and e.active = true order by e.dueDate asc, e.id asc")
+    List<WorkingCapitalLoanCharge> findByLoanIdAndActiveTrueOrderByDueDateAscIdAsc(@Param("loanId") Long loanId);
 
     @Query("select new org.apache.fineract.portfolio.workingcapitalloan.data.WorkingCapitalLoanChargeData("
             + "lc.id, c.id, c.name, lc.chargeTimeType, lc.submittedOnDate, lc.dueDate, lc.chargeCalculationType, oc.code, oc.name, oc.decimalPlaces, oc.inMultiplesOf, oc.displaySymbol,"

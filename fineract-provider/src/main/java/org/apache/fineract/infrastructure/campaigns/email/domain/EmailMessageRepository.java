@@ -21,9 +21,12 @@ package org.apache.fineract.infrastructure.campaigns.email.domain;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface EmailMessageRepository extends JpaRepository<EmailMessage, Long>, JpaSpecificationExecutor<EmailMessage> {
 
     // no extra behaviour
-    List<EmailMessage> findByStatusType(Integer emailMessageStatus);
+    @Query("select e from EmailMessage e where e.statusType = :emailMessageStatus")
+    List<EmailMessage> findByStatusType(@Param("emailMessageStatus") Integer emailMessageStatus);
 }
