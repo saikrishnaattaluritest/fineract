@@ -176,6 +176,8 @@ public final class ClientDataValidator {
                     .matchesRegularExpression(MOBILE_NUMBER_REGEX).notExceedingLengthOf(50);
         }
 
+        validateClientAlias(element, baseDataValidator);
+
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(ClientApiConstants.activeParamName, element);
         if (active != null) {
             if (active.booleanValue()) {
@@ -342,6 +344,29 @@ public final class ClientDataValidator {
         baseDataValidator.reset().parameter(ClientApiConstants.fullnameParamName).value(fullnameParam).notBlank().notExceedingLengthOf(160);
     }
 
+    private void validateClientAlias(final JsonElement element, final DataValidatorBuilder baseDataValidator) {
+        if (!this.fromApiJsonHelper.parameterExists(ClientApiConstants.clientAliasParamName, element)) {
+            return;
+        }
+        final String clientAlias = this.fromApiJsonHelper.extractStringNamed(ClientApiConstants.clientAliasParamName, element);
+        if (isParameterPresentButBlank(ClientApiConstants.clientAliasParamName, element)) {
+            // extractStringNamed collapses a blank value to null, so a dedicated blank check against the raw JSON
+            // element is required to reject "clientAlias": "" separately from an omitted clientAlias.
+            baseDataValidator.reset().parameter(ClientApiConstants.clientAliasParamName).value(clientAlias).notBlank();
+            return;
+        }
+        baseDataValidator.reset().parameter(ClientApiConstants.clientAliasParamName).value(clientAlias).ignoreIfNull()
+                .notExceedingLengthOf(100);
+    }
+
+    private boolean isParameterPresentButBlank(final String parameterName, final JsonElement element) {
+        if (!element.isJsonObject()) {
+            return false;
+        }
+        final JsonElement value = element.getAsJsonObject().get(parameterName);
+        return value != null && !value.isJsonNull() && value.isJsonPrimitive() && StringUtils.isBlank(value.getAsString());
+    }
+
     private boolean isIndividualNamePartParameterPassed(final JsonElement element) {
         return this.fromApiJsonHelper.parameterExists(ClientApiConstants.firstnameParamName, element)
                 || this.fromApiJsonHelper.parameterExists(ClientApiConstants.middlenameParamName, element)
@@ -462,6 +487,11 @@ public final class ClientDataValidator {
             final String mobileNo = this.fromApiJsonHelper.extractStringNamed(ClientApiConstants.mobileNoParamName, element);
             baseDataValidator.reset().parameter(ClientApiConstants.mobileNoParamName).value(mobileNo).ignoreIfNull()
                     .matchesRegularExpression(MOBILE_NUMBER_REGEX).notExceedingLengthOf(50);
+        }
+
+        if (this.fromApiJsonHelper.parameterExists(ClientApiConstants.clientAliasParamName, element)) {
+            atLeastOneParameterPassedForUpdate = true;
+            validateClientAlias(element, baseDataValidator);
         }
 
         final Boolean active = this.fromApiJsonHelper.extractBooleanNamed(ClientApiConstants.activeParamName, element);
