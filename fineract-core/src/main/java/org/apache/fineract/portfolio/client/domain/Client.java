@@ -104,6 +104,9 @@ public class Client extends AbstractAuditableWithUTCDateTimeCustom<Long> {
     @Column(name = "mobile_no", length = 50, unique = true)
     private String mobileNo;
 
+    @Column(name = "client_alias", length = 100)
+    private String clientAlias;
+
     @Column(name = "email_address", length = 254, unique = true)
     private String emailAddress;
 
@@ -208,12 +211,12 @@ public class Client extends AbstractAuditableWithUTCDateTimeCustom<Long> {
     public static Client instance(final AppUser currentUser, final ClientStatus status, final Office office, final Group clientParentGroup,
             final String accountNo, final String firstname, final String middlename, final String lastname, final String fullname,
             final LocalDate activationDate, final LocalDate officeJoiningDate, final ExternalId externalId, final String mobileNo,
-            final String emailAddress, final Staff staff, final LocalDate submittedOnDate, final Long savingsProductId,
-            final Long savingsAccountId, final LocalDate dateOfBirth, final CodeValue gender, final CodeValue clientType,
-            final CodeValue clientClassification, final Integer legalForm, final Boolean isStaff) {
+            final String clientAlias, final String emailAddress, final Staff staff, final LocalDate submittedOnDate,
+            final Long savingsProductId, final Long savingsAccountId, final LocalDate dateOfBirth, final CodeValue gender,
+            final CodeValue clientType, final CodeValue clientClassification, final Integer legalForm, final Boolean isStaff) {
         return new Client(currentUser, status, office, clientParentGroup, accountNo, firstname, middlename, lastname, fullname,
-                activationDate, officeJoiningDate, externalId, mobileNo, emailAddress, staff, submittedOnDate, savingsProductId,
-                savingsAccountId, dateOfBirth, gender, clientType, clientClassification, legalForm, isStaff);
+                activationDate, officeJoiningDate, externalId, mobileNo, clientAlias, emailAddress, staff, submittedOnDate,
+                savingsProductId, savingsAccountId, dateOfBirth, gender, clientType, clientClassification, legalForm, isStaff);
     }
 
     protected Client() {}
@@ -221,9 +224,9 @@ public class Client extends AbstractAuditableWithUTCDateTimeCustom<Long> {
     private Client(final AppUser currentUser, final ClientStatus status, final Office office, final Group clientParentGroup,
             final String accountNo, final String firstname, final String middlename, final String lastname, final String fullname,
             final LocalDate activationDate, final LocalDate officeJoiningDate, final ExternalId externalId, final String mobileNo,
-            final String emailAddress, final Staff staff, final LocalDate submittedOnDate, final Long savingsProductId,
-            final Long savingsAccountId, final LocalDate dateOfBirth, final CodeValue gender, final CodeValue clientType,
-            final CodeValue clientClassification, final Integer legalForm, final Boolean isStaff) {
+            final String clientAlias, final String emailAddress, final Staff staff, final LocalDate submittedOnDate,
+            final Long savingsProductId, final Long savingsAccountId, final LocalDate dateOfBirth, final CodeValue gender,
+            final CodeValue clientType, final CodeValue clientClassification, final Integer legalForm, final Boolean isStaff) {
 
         if (StringUtils.isBlank(accountNo)) {
             this.accountNumber = new RandomPasswordGenerator(19).generate();
@@ -239,6 +242,10 @@ public class Client extends AbstractAuditableWithUTCDateTimeCustom<Long> {
 
         if (StringUtils.isNotBlank(mobileNo)) {
             this.mobileNo = mobileNo.trim();
+        }
+
+        if (StringUtils.isNotBlank(clientAlias)) {
+            this.clientAlias = clientAlias.trim();
         }
 
         if (StringUtils.isNotBlank(emailAddress)) {

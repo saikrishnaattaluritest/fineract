@@ -257,6 +257,8 @@ final class ClientsApiResourceSwagger {
         public String externalId;
         @Schema(example = "1")
         public Long staffId;
+        @Schema(example = "Sam")
+        public String clientAlias;
     }
 
     @Schema(description = "PostClientsRequest")
@@ -329,6 +331,8 @@ final class ClientsApiResourceSwagger {
         public String submittedOnDate;
         @Schema(example = "+353851239876")
         public String mobileNo;
+        @Schema(example = "Sam")
+        public String clientAlias;
         @Schema(description = "List of PostClientsDatatable")
         public List<PostClientsDatatable> datatables;
         @Schema(description = "Address requests")
@@ -367,6 +371,8 @@ final class ClientsApiResourceSwagger {
         public String firstname;
         @Schema(example = "Client_LastName")
         public String lastname;
+        @Schema(example = "Sam")
+        public String clientAlias;
     }
 
     @Schema(description = "PutClientsClientIdResponse")
