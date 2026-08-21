@@ -212,6 +212,117 @@ class ClientDataValidatorTest {
     }
 
     @Test
+    void validateForCreate_withValidClientAlias_doesNotThrow() {
+        String json = """
+                {
+                  "officeId": 1,
+                  "firstname": "John",
+                  "lastname": "Doe",
+                  "active": false,
+                  "legalFormId": 1,
+                  "locale": "en",
+                  "dateFormat": "dd MMMM yyyy",
+                  "clientAlias": "HFP"
+                }
+                """;
+
+        assertDoesNotThrow(() -> validator.validateForCreate(json));
+    }
+
+    @Test
+    void validateForCreate_withBlankClientAlias_throwsPlatformApiDataValidationException() {
+        String json = """
+                {
+                  "officeId": 1,
+                  "firstname": "John",
+                  "lastname": "Doe",
+                  "active": false,
+                  "legalFormId": 1,
+                  "locale": "en",
+                  "dateFormat": "dd MMMM yyyy",
+                  "clientAlias": "   "
+                }
+                """;
+
+        PlatformApiDataValidationException ex = assertThrows(PlatformApiDataValidationException.class,
+                () -> validator.validateForCreate(json));
+
+        assertTrue(ex.getErrors().stream().anyMatch(e -> ClientApiConstants.clientAliasParamName.equals(e.getParameterName())));
+    }
+
+    @Test
+    void validateForCreate_withClientAliasExceedingMaxLength_throwsPlatformApiDataValidationException() {
+        String json = """
+                {
+                  "officeId": 1,
+                  "firstname": "John",
+                  "lastname": "Doe",
+                  "active": false,
+                  "legalFormId": 1,
+                  "locale": "en",
+                  "dateFormat": "dd MMMM yyyy",
+                  "clientAlias": "%s"
+                }
+                """.formatted("A".repeat(101));
+
+        PlatformApiDataValidationException ex = assertThrows(PlatformApiDataValidationException.class,
+                () -> validator.validateForCreate(json));
+
+        assertTrue(ex.getErrors().stream().anyMatch(e -> ClientApiConstants.clientAliasParamName.equals(e.getParameterName())));
+    }
+
+    @Test
+    void validateForUpdate_withValidClientAlias_doesNotThrow() {
+        String json = """
+                {
+                  "firstname": "Jane",
+                  "lastname": "Doe",
+                  "locale": "en",
+                  "dateFormat": "yyyy-MM-dd",
+                  "clientAlias": "HFP"
+                }
+                """;
+
+        assertDoesNotThrow(() -> validator.validateForUpdate(json));
+    }
+
+    @Test
+    void validateForUpdate_withBlankClientAlias_throwsPlatformApiDataValidationException() {
+        String json = """
+                {
+                  "firstname": "Jane",
+                  "lastname": "Doe",
+                  "locale": "en",
+                  "dateFormat": "yyyy-MM-dd",
+                  "clientAlias": "   "
+                }
+                """;
+
+        PlatformApiDataValidationException ex = assertThrows(PlatformApiDataValidationException.class,
+                () -> validator.validateForUpdate(json));
+
+        assertTrue(ex.getErrors().stream().anyMatch(e -> ClientApiConstants.clientAliasParamName.equals(e.getParameterName())));
+    }
+
+    @Test
+    void validateForUpdate_withClientAliasExceedingMaxLength_throwsPlatformApiDataValidationException() {
+        String json = """
+                {
+                  "firstname": "Jane",
+                  "lastname": "Doe",
+                  "locale": "en",
+                  "dateFormat": "yyyy-MM-dd",
+                  "clientAlias": "%s"
+                }
+                """.formatted("B".repeat(101));
+
+        PlatformApiDataValidationException ex = assertThrows(PlatformApiDataValidationException.class,
+                () -> validator.validateForUpdate(json));
+
+        assertTrue(ex.getErrors().stream().anyMatch(e -> ClientApiConstants.clientAliasParamName.equals(e.getParameterName())));
+    }
+
+    @Test
     void validateForCreate_withEmptyDatatables_whenNoneRequiredForLegalForm_doesNotThrow() {
         when(entityDatatableChecksRepository.findByEntityAndStatusAndSubtype(anyString(), any(), anyString()))
                 .thenReturn(Collections.emptyList());

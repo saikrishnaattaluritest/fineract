@@ -164,6 +164,8 @@ final class ClientsApiResourceSwagger {
             public String officeName;
             @Schema(example = "test@test.com")
             public String emailAddress;
+            @Schema(example = "HFP")
+            public String clientAlias;
         }
 
         @Schema(example = "2")
@@ -253,6 +255,8 @@ final class ClientsApiResourceSwagger {
         public List<GetClientsGroups> groups;
         @Schema(example = "test@test.com")
         public String emailAddress;
+        @Schema(example = "HFP")
+        public String clientAlias;
         @Schema(example = "123")
         public String externalId;
         @Schema(example = "1")
@@ -335,6 +339,8 @@ final class ClientsApiResourceSwagger {
         public List<ClientAddressRequest> address;
         @Schema(example = "test@test.com")
         public String emailAddress;
+        @Schema(example = "HFP")
+        public String clientAlias;
     }
 
     @Schema(description = "PostClientsResponse")
@@ -367,6 +373,8 @@ final class ClientsApiResourceSwagger {
         public String firstname;
         @Schema(example = "Client_LastName")
         public String lastname;
+        @Schema(example = "HFP")
+        public String clientAlias;
     }
 
     @Schema(description = "PutClientsClientIdResponse")
